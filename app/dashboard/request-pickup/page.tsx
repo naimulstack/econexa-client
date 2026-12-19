@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,15 +13,18 @@ import {
   Package,
   Recycle,
   CalendarDays,
-  Trash2,
   Truck,
   Leaf,
   Loader2,
+  Minus,
+  Plus,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+import { getAuthToken } from "@/lib/auth-client";
+import { getActiveCategories } from "@/lib/services/category.service";
+import { getActiveAreas } from "@/lib/services/area.service";
+import { createPickupRequest } from "@/lib/services/request.service";
 
 const steps = [
   "Waste Categories",
@@ -42,6 +46,7 @@ type Category = {
 type Area = {
   _id: string;
   name: string;
+  city: string;
   isActive: boolean;
 };
 
@@ -56,7 +61,35 @@ const inputClass =
 const labelClass =
   "mb-2 block text-sm font-semibold text-slate-700";
 
+const DIVISION_BY_CITY: Record<string, string> = {
+  Dhaka: "Dhaka",
+  Chattogram: "Chattogram",
+  Sylhet: "Sylhet",
+  Khulna: "Khulna",
+  Rajshahi: "Rajshahi",
+  Cumilla: "Chattogram",
+};
+
+function buildPickupAddress(address: {
+  division: string;
+  district: string;
+  city: string;
+  streetAddress: string;
+  postalCode: string;
+}): string {
+  return [
+    address.streetAddress.trim(),
+    address.city.trim(),
+    address.district.trim(),
+    address.division.trim(),
+    address.postalCode.trim(),
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 export default function RequestPickupPage() {
+  const router = useRouter();
   const [step, setStep] = useState(0);
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -81,7 +114,6 @@ export default function RequestPickupPage() {
     preferredDate: "",
     preferredTimeSlot: "MORNING",
     instructions: "",
-    wasteImage: "",
   });
 
   // ==========================================
@@ -89,44 +121,19 @@ export default function RequestPickupPage() {
   // ==========================================
 
   useEffect(() => {
+    let active = true;
+
     const fetchData = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const [categoryResponse, areaResponse] = await Promise.all([
-          fetch(`${API_URL}/api/v1/categories?isActive=true`, {
-            credentials: "include",
-            cache: "no-store",
-          }),
-          fetch(`${API_URL}/api/v1/areas?isActive=true`, {
-            credentials: "include",
-            cache: "no-store",
-          }),
+        const [categoryData, areaData] = await Promise.all([
+          getActiveCategories(),
+          getActiveAreas(),
         ]);
 
-        if (!categoryResponse.ok) {
-          throw new Error("Failed to load waste categories.");
-        }
-
-        if (!areaResponse.ok) {
-          throw new Error("Failed to load pickup areas.");
-        }
-
-        const categoryResult = await categoryResponse.json();
-        const areaResult = await areaResponse.json();
-
-        const categoryData =
-          categoryResult.data?.categories ??
-          categoryResult.data ??
-          categoryResult.categories ??
-          [];
-
-        const areaData =
-          areaResult.data?.areas ??
-          areaResult.data ??
-          areaResult.areas ??
-          [];
+        if (!active) return;
 
         setCategories(
           Array.isArray(categoryData)
@@ -140,17 +147,25 @@ export default function RequestPickupPage() {
             : [],
         );
       } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Something went wrong.",
-        );
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Something went wrong.",
+          );
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchData();
+    void fetchData();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // ==========================================
@@ -193,6 +208,22 @@ export default function RequestPickupPage() {
     );
   };
 
+  const adjustWeight = (categoryId: string, delta: number) => {
+    setSelectedItems((previous) =>
+      previous.map((item) =>
+        item.categoryId === categoryId
+          ? {
+              ...item,
+              weight: Math.max(
+                0.1,
+                Number((item.weight + delta).toFixed(1)),
+              ),
+            }
+          : item,
+      ),
+    );
+  };
+
   // ==========================================
   // ESTIMATED TOTAL
   // ==========================================
@@ -212,14 +243,16 @@ export default function RequestPickupPage() {
     });
   }, [selectedItems, categories]);
 
-  const totalWeight = estimatedItems.reduce(
-    (sum, item) => sum + item.weight,
-    0,
+  const totalWeight = Number(
+    estimatedItems
+      .reduce((sum, item) => sum + item.weight, 0)
+      .toFixed(2),
   );
 
-  const estimatedFee = estimatedItems.reduce(
-    (sum, item) => sum + item.estimatedCost,
-    0,
+  const estimatedFee = Number(
+    estimatedItems
+      .reduce((sum, item) => sum + item.estimatedCost, 0)
+      .toFixed(2),
   );
 
   // ==========================================
@@ -240,19 +273,27 @@ export default function RequestPickupPage() {
           (item) => !Number.isFinite(item.weight) || item.weight <= 0,
         )
       ) {
-        setError("Every selected category must have a weight greater than zero.");
+        setError(
+          "Please enter how many kg you want to give for each selected category.",
+        );
         return false;
       }
     }
 
     if (step === 1) {
       if (
+        !address.division.trim() ||
         !address.district.trim() ||
         !address.city.trim() ||
         !address.areaId ||
         !address.streetAddress.trim()
       ) {
         setError("Please complete all required address fields.");
+        return false;
+      }
+
+      if (buildPickupAddress(address).length > 300) {
+        setError("Pickup address cannot exceed 300 characters.");
         return false;
       }
     }
@@ -303,50 +344,32 @@ export default function RequestPickupPage() {
       setSubmitting(true);
       setError("");
 
-      const payload = {
-        items: selectedItems.map((item) => ({
-          categoryId: item.categoryId,
-          estimatedWeight: item.weight,
-        })),
-
-        pickupAddress: {
-          ...address,
-        },
-
-        preferredDate: new Date(
-          `${schedule.preferredDate}T00:00:00`,
-        ).toISOString(),
-
-        preferredTimeSlot: schedule.preferredTimeSlot,
-        instructions: schedule.instructions,
-        wasteImage: schedule.wasteImage,
-      };
-
-      const response = await fetch(
-        `${API_URL}/api/v1/requests`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify(payload),
-        },
-      );
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result.message || "Failed to submit pickup request.",
-        );
+      const token = await getAuthToken();
+      if (!token) {
+        throw new Error("Please sign in again to submit your pickup request.");
       }
 
-      alert(
-        result.message || "Pickup request submitted successfully!",
+      await createPickupRequest(
+        {
+          items: selectedItems.map((item) => ({
+            categoryId: item.categoryId,
+            estimatedWeightKg: Number(item.weight),
+          })),
+          areaId: address.areaId,
+          pickupAddress: buildPickupAddress(address),
+          preferredDate: new Date(
+            `${schedule.preferredDate}T00:00:00`,
+          ).toISOString(),
+          preferredTimeSlot: schedule.preferredTimeSlot,
+          ...(schedule.instructions.trim()
+            ? { instructions: schedule.instructions.trim() }
+            : {}),
+        },
+        token,
       );
 
-      window.location.href = "/dashboard/requests";
+      router.push("/dashboard/requests");
+      router.refresh();
     } catch (err) {
       setError(
         err instanceof Error
@@ -567,24 +590,101 @@ export default function RequestPickupPage() {
                           </button>
 
                           {selected && (
-                            <div className="mt-4 border-t border-green-200 pt-3">
-                              <label className={labelClass}>
-                                Estimated Weight (kg)
-                              </label>
+                            <div className="mt-4 rounded-xl border border-green-200 bg-white p-4">
+                              <div className="flex items-center justify-between gap-2">
+                                <label
+                                  htmlFor={`weight-${category._id}`}
+                                  className="text-sm font-semibold text-slate-700"
+                                >
+                                  How many kg? <span className="text-red-500">*</span>
+                                </label>
+                                <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700">
+                                  ৳{category.pricePerKg} / kg
+                                </span>
+                              </div>
 
-                              <input
-                                type="number"
-                                min="0.1"
-                                step="0.1"
-                                value={selectedItem?.weight ?? ""}
-                                onChange={(event) =>
-                                  updateWeight(
-                                    category._id,
-                                    Number(event.target.value),
-                                  )
-                                }
-                                className={inputClass}
-                              />
+                              <div className="mt-3 flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    adjustWeight(category._id, -0.5)
+                                  }
+                                  aria-label={`Decrease ${category.name} weight by 0.5 kg`}
+                                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+                                >
+                                  <Minus size={17} />
+                                </button>
+
+                                <div className="relative min-w-0 flex-1">
+                                  <input
+                                    id={`weight-${category._id}`}
+                                    type="number"
+                                    inputMode="decimal"
+                                    min="0.1"
+                                    step="0.1"
+                                    value={selectedItem?.weight ?? ""}
+                                    onFocus={(event) => event.target.select()}
+                                    onChange={(event) =>
+                                      updateWeight(
+                                        category._id,
+                                        Number(event.target.value),
+                                      )
+                                    }
+                                    placeholder="Enter kg"
+                                    className={`${inputClass} pr-12 text-center text-base font-bold`}
+                                  />
+                                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
+                                    kg
+                                  </span>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    adjustWeight(category._id, 0.5)
+                                  }
+                                  aria-label={`Increase ${category.name} weight by 0.5 kg`}
+                                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+                                >
+                                  <Plus size={17} />
+                                </button>
+                              </div>
+
+                              <div className="mt-3 flex flex-wrap items-center gap-2">
+                                <span className="text-xs text-slate-500">
+                                  Quick select:
+                                </span>
+                                {[1, 2, 5, 10].map((kg) => (
+                                  <button
+                                    key={kg}
+                                    type="button"
+                                    onClick={() =>
+                                      updateWeight(category._id, kg)
+                                    }
+                                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                                      selectedItem?.weight === kg
+                                        ? "border-green-600 bg-green-600 text-white"
+                                        : "border-slate-200 text-slate-600 hover:border-green-300 hover:bg-green-50"
+                                    }`}
+                                  >
+                                    {kg} kg
+                                  </button>
+                                ))}
+                              </div>
+
+                              <div className="mt-4 flex items-center justify-between gap-2 rounded-xl bg-green-50 px-3 py-2.5 text-sm">
+                                <span className="text-slate-600">
+                                  ৳{category.pricePerKg} ×{" "}
+                                  {selectedItem?.weight || 0} kg
+                                </span>
+                                <span className="font-bold text-green-700">
+                                  = ৳
+                                  {(
+                                    (category.pricePerKg || 0) *
+                                    (selectedItem?.weight || 0)
+                                  ).toFixed(2)}
+                                </span>
+                              </div>
                             </div>
                           )}
                         </div>
@@ -664,12 +764,26 @@ export default function RequestPickupPage() {
                     <label className={labelClass}>Pickup Area *</label>
                     <select
                       value={address.areaId}
-                      onChange={(e) =>
-                        setAddress({
-                          ...address,
-                          areaId: e.target.value,
-                        })
-                      }
+                      onChange={(e) => {
+                        const areaId = e.target.value;
+                        const selectedArea = areas.find(
+                          (area) => area._id === areaId,
+                        );
+                        setAddress((previous) => ({
+                          ...previous,
+                          areaId,
+                          ...(selectedArea
+                            ? {
+                                city: selectedArea.city,
+                                division:
+                                  DIVISION_BY_CITY[selectedArea.city] ??
+                                  previous.division,
+                                district:
+                                  previous.district || selectedArea.city,
+                              }
+                            : {}),
+                        }));
+                      }}
                       className={inputClass}
                     >
                       <option value="">Select an area</option>
@@ -677,6 +791,7 @@ export default function RequestPickupPage() {
                       {areas.map((area) => (
                         <option key={area._id} value={area._id}>
                           {area.name}
+                          {area.city ? ` — ${area.city}` : ""}
                         </option>
                       ))}
                     </select>
@@ -1060,8 +1175,27 @@ export default function RequestPickupPage() {
                   </span>
                 </div>
 
+                {estimatedItems.length > 0 && (
+                  <div className="space-y-2 rounded-xl bg-slate-50 p-3">
+                    {estimatedItems.map((item) => (
+                      <div
+                        key={item.categoryId}
+                        className="flex items-start justify-between gap-2 text-xs"
+                      >
+                        <span className="text-slate-500">
+                          {item.category?.name || "Category"} ({item.weight} kg ×
+                          ৳{item.category?.pricePerKg || 0})
+                        </span>
+                        <span className="shrink-0 font-bold text-slate-700">
+                          ৳{item.estimatedCost.toFixed(2)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <div className="flex justify-between text-slate-500">
-                  <span>Estimated Weight</span>
+                  <span>Total Weight</span>
                   <span className="font-bold text-slate-800">
                     {totalWeight} kg
                   </span>
@@ -1069,13 +1203,18 @@ export default function RequestPickupPage() {
 
                 <div className="flex justify-between border-t border-slate-100 pt-3">
                   <span className="font-semibold text-slate-700">
-                    Estimated Amount
+                    Total Price
                   </span>
 
                   <span className="font-bold text-green-700">
                     ৳{estimatedFee.toFixed(2)}
                   </span>
                 </div>
+
+                <p className="text-[11px] leading-5 text-slate-400">
+                  Total price = weight (kg) × price per kg. Final bill will be
+                  calculated using the actual collected weight.
+                </p>
 
               </div>
             </div>
