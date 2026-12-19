@@ -1,0 +1,201 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Loader2 } from "lucide-react";
+import { BrandLogo } from "@/components/shared/BrandLogo";
+
+import { Button } from "@/components/ui/button";
+import { apiClient } from "@/lib/apiClient";
+import {
+  authClient,
+  getAuthToken,
+  getDashboardPath,
+} from "@/lib/auth-client";
+import type { UserProfileData } from "@/hooks/useAuth";
+
+const loginSchema = z.object({
+  email: z.string().trim().email("Please enter a valid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  useEffect(() => {
+    if (!session?.user) return;
+    let active = true;
+
+    (async () => {
+      const token = await getAuthToken();
+      if (!token || !active) return;
+      try {
+        const res = await apiClient<UserProfileData>("/users/me", { token });
+        if (active) {
+          router.replace(getDashboardPath(res.data.role));
+        }
+      } catch {
+        // Stay on login if profile fetch fails
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [router, session?.user]);
+
+  const onSubmit = async (values: LoginFormValues) => {
+    setServerError(null);
+    const { error } = await authClient.signIn.email({
+      email: values.email,
+      password: values.password,
+    });
+
+    if (error) {
+      setServerError(error.message ?? "Invalid email or password");
+      return;
+    }
+
+    const token = await getAuthToken();
+    if (!token) {
+      setServerError("Session established, but failed to obtain JWT token");
+      return;
+    }
+
+    try {
+      const res = await apiClient<UserProfileData>("/users/me", { token });
+      router.push(getDashboardPath(res.data.role));
+    } catch (err) {
+      setServerError(
+        err instanceof Error ? err.message : "Failed to load user profile",
+      );
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setServerError(null);
+    setGoogleLoading(true);
+    try {
+      const appUrl =
+        process.env.NEXT_PUBLIC_APP_URL ?? window.location.origin;
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: `${appUrl}/dashboard`,
+      });
+    } catch {
+      setServerError("Google sign-in is currently unavailable");
+      setGoogleLoading(false);
+    }
+  };
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-4">
+      <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-8 shadow-sm">
+        <div className="mb-6 flex flex-col items-center gap-2 text-center">
+          <BrandLogo href="/" size="lg" />
+          <h1 className="text-xl font-semibold text-[#14532D]">
+            Sign in to EcoNexa
+          </h1>
+        </div>
+
+        {serverError && (
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            {serverError}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#1E293B]">
+              Email Address
+            </label>
+            <input
+              type="email"
+              placeholder="you@example.com"
+              className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#16A34A]"
+              {...register("email")}
+            />
+            {errors.email && (
+              <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#1E293B]">
+              Password
+            </label>
+            <input
+              type="password"
+              placeholder="••••••••"
+              className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#16A34A]"
+              {...register("password")}
+            />
+            {errors.password && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full bg-[#16A34A] text-white hover:bg-[#15803D]"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Signing in...
+              </>
+            ) : (
+              "Sign In"
+            )}
+          </Button>
+        </form>
+
+        <div className="my-4 flex items-center gap-3">
+          <div className="h-px flex-1 bg-[#E2E8F0]" />
+          <span className="text-xs text-[#64748B]">OR</span>
+          <div className="h-px flex-1 bg-[#E2E8F0]" />
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          disabled={googleLoading}
+          onClick={() => void handleGoogleLogin()}
+          className="w-full border-[#E2E8F0] text-[#1E293B] hover:bg-[#F0FDF4]"
+        >
+          {googleLoading ? "Redirecting..." : "Continue with Google"}
+        </Button>
+
+        <p className="mt-6 text-center text-sm text-[#475569]">
+          Don&apos;t have an account?{" "}
+          <Link
+            href="/register"
+            className="font-medium text-[#16A34A] hover:underline"
+          >
+            Register as Customer
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}

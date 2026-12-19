@@ -1,0 +1,183 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Loader2 } from "lucide-react";
+import { BrandLogo } from "@/components/shared/BrandLogo";
+
+import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
+
+const registerSchema = z
+  .object({
+    name: z.string().trim().min(2, "Full name must be at least 2 characters"),
+    email: z.string().trim().email("Please enter a valid email address"),
+    phone: z.string().trim().min(6, "Please enter a valid phone number"),
+    password: z.string().min(8, "Password must be at least 8 characters"),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+type RegisterFormValues = z.infer<typeof registerSchema>;
+
+export default function RegisterPage() {
+  const router = useRouter();
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+  });
+
+  const onSubmit = async (values: RegisterFormValues) => {
+    setServerError(null);
+    const { error } = await authClient.signUp.email({
+      name: values.name,
+      email: values.email,
+      password: values.password,
+      phone: values.phone,
+    } as Parameters<typeof authClient.signUp.email>[0] & { phone: string });
+
+    if (error) {
+      setServerError(error.message ?? "Registration failed");
+      return;
+    }
+
+    router.push("/dashboard");
+  };
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-4">
+      <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-8 shadow-sm">
+        <div className="mb-6 flex flex-col items-center gap-2 text-center">
+          <BrandLogo href="/" size="lg" />
+          <h1 className="text-xl font-semibold text-[#14532D]">
+            Create Customer Account
+          </h1>
+        </div>
+
+        {serverError && (
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            {serverError}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#1E293B]">
+              Full Name
+            </label>
+            <input
+              type="text"
+              placeholder="Jane Doe"
+              className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#16A34A]"
+              {...register("name")}
+            />
+            {errors.name && (
+              <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#1E293B]">
+              Email Address
+            </label>
+            <input
+              type="email"
+              placeholder="you@example.com"
+              className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#16A34A]"
+              {...register("email")}
+            />
+            {errors.email && (
+              <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#1E293B]">
+              Phone Number
+            </label>
+            <input
+              type="tel"
+              placeholder="+880 1700-000000"
+              className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#16A34A]"
+              {...register("phone")}
+            />
+            {errors.phone && (
+              <p className="mt-1 text-xs text-red-600">{errors.phone.message}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#1E293B]">
+              Password
+            </label>
+            <input
+              type="password"
+              placeholder="Minimum 8 characters"
+              className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#16A34A]"
+              {...register("password")}
+            />
+            {errors.password && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#1E293B]">
+              Confirm Password
+            </label>
+            <input
+              type="password"
+              placeholder="Re-enter password"
+              className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#16A34A]"
+              {...register("confirmPassword")}
+            />
+            {errors.confirmPassword && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.confirmPassword.message}
+              </p>
+            )}
+          </div>
+
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full bg-[#16A34A] text-white hover:bg-[#15803D]"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Creating account...
+              </>
+            ) : (
+              "Create Account"
+            )}
+          </Button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-[#475569]">
+          Already have an account?{" "}
+          <Link
+            href="/login"
+            className="font-medium text-[#16A34A] hover:underline"
+          >
+            Sign In
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}
