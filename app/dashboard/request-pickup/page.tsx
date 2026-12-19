@@ -1,0 +1,1117 @@
+
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  Package,
+  Recycle,
+  CalendarDays,
+  Trash2,
+  Truck,
+  Leaf,
+  Loader2,
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+const steps = [
+  "Waste Categories",
+  "Pickup Address",
+  "Schedule",
+  "Review",
+];
+
+type Category = {
+  _id: string;
+  name: string;
+  description?: string;
+  acceptedExamples?: string[];
+  pricePerKg: number;
+  imageUrl?: string;
+  isActive: boolean;
+};
+
+type Area = {
+  _id: string;
+  name: string;
+  isActive: boolean;
+};
+
+type SelectedItem = {
+  categoryId: string;
+  weight: number;
+};
+
+const inputClass =
+  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100";
+
+const labelClass =
+  "mb-2 block text-sm font-semibold text-slate-700";
+
+export default function RequestPickupPage() {
+  const [step, setStep] = useState(0);
+
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [areas, setAreas] = useState<Area[]>([]);
+
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  const [selectedItems, setSelectedItems] = useState<SelectedItem[]>([]);
+
+  const [address, setAddress] = useState({
+    division: "Chattogram",
+    district: "",
+    city: "",
+    areaId: "",
+    streetAddress: "",
+    postalCode: "",
+  });
+
+  const [schedule, setSchedule] = useState({
+    preferredDate: "",
+    preferredTimeSlot: "MORNING",
+    instructions: "",
+    wasteImage: "",
+  });
+
+  // ==========================================
+  // FETCH CATEGORIES AND AREAS
+  // ==========================================
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const [categoryResponse, areaResponse] = await Promise.all([
+          fetch(`${API_URL}/api/v1/categories?isActive=true`, {
+            credentials: "include",
+            cache: "no-store",
+          }),
+          fetch(`${API_URL}/api/v1/areas?isActive=true`, {
+            credentials: "include",
+            cache: "no-store",
+          }),
+        ]);
+
+        if (!categoryResponse.ok) {
+          throw new Error("Failed to load waste categories.");
+        }
+
+        if (!areaResponse.ok) {
+          throw new Error("Failed to load pickup areas.");
+        }
+
+        const categoryResult = await categoryResponse.json();
+        const areaResult = await areaResponse.json();
+
+        const categoryData =
+          categoryResult.data?.categories ??
+          categoryResult.data ??
+          categoryResult.categories ??
+          [];
+
+        const areaData =
+          areaResult.data?.areas ??
+          areaResult.data ??
+          areaResult.areas ??
+          [];
+
+        setCategories(
+          Array.isArray(categoryData)
+            ? categoryData.filter((item) => item.isActive !== false)
+            : [],
+        );
+
+        setAreas(
+          Array.isArray(areaData)
+            ? areaData.filter((item) => item.isActive !== false)
+            : [],
+        );
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  // ==========================================
+  // SELECT CATEGORY
+  // ==========================================
+
+  const toggleCategory = (categoryId: string) => {
+    setSelectedItems((previous) => {
+      const exists = previous.some(
+        (item) => item.categoryId === categoryId,
+      );
+
+      if (exists) {
+        return previous.filter(
+          (item) => item.categoryId !== categoryId,
+        );
+      }
+
+      return [
+        ...previous,
+        {
+          categoryId,
+          weight: 1,
+        },
+      ];
+    });
+  };
+
+  // ==========================================
+  // UPDATE WEIGHT
+  // ==========================================
+
+  const updateWeight = (categoryId: string, weight: number) => {
+    setSelectedItems((previous) =>
+      previous.map((item) =>
+        item.categoryId === categoryId
+          ? { ...item, weight }
+          : item,
+      ),
+    );
+  };
+
+  // ==========================================
+  // ESTIMATED TOTAL
+  // ==========================================
+
+  const estimatedItems = useMemo(() => {
+    return selectedItems.map((item) => {
+      const category = categories.find(
+        (cat) => cat._id === item.categoryId,
+      );
+
+      return {
+        ...item,
+        category,
+        estimatedCost:
+          (category?.pricePerKg || 0) * item.weight,
+      };
+    });
+  }, [selectedItems, categories]);
+
+  const totalWeight = estimatedItems.reduce(
+    (sum, item) => sum + item.weight,
+    0,
+  );
+
+  const estimatedFee = estimatedItems.reduce(
+    (sum, item) => sum + item.estimatedCost,
+    0,
+  );
+
+  // ==========================================
+  // FORM VALIDATION
+  // ==========================================
+
+  const validateStep = () => {
+    setError("");
+
+    if (step === 0) {
+      if (selectedItems.length === 0) {
+        setError("Please select at least one waste category.");
+        return false;
+      }
+
+      if (
+        selectedItems.some(
+          (item) => !Number.isFinite(item.weight) || item.weight <= 0,
+        )
+      ) {
+        setError("Every selected category must have a weight greater than zero.");
+        return false;
+      }
+    }
+
+    if (step === 1) {
+      if (
+        !address.district.trim() ||
+        !address.city.trim() ||
+        !address.areaId ||
+        !address.streetAddress.trim()
+      ) {
+        setError("Please complete all required address fields.");
+        return false;
+      }
+    }
+
+    if (step === 2) {
+      if (!schedule.preferredDate) {
+        setError("Please select a pickup date.");
+        return false;
+      }
+
+      const selectedDate = new Date(
+        `${schedule.preferredDate}T00:00:00`,
+      );
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (selectedDate < today) {
+        setError("Pickup date cannot be in the past.");
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+  const nextStep = () => {
+    if (!validateStep()) return;
+
+    setStep((previous) => Math.min(previous + 1, 3));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const previousStep = () => {
+    setError("");
+    setStep((previous) => Math.max(previous - 1, 0));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // ==========================================
+  // SUBMIT REQUEST
+  // ==========================================
+
+  const handleSubmit = async () => {
+    if (!validateStep()) return;
+
+    try {
+      setSubmitting(true);
+      setError("");
+
+      const payload = {
+        items: selectedItems.map((item) => ({
+          categoryId: item.categoryId,
+          estimatedWeight: item.weight,
+        })),
+
+        pickupAddress: {
+          ...address,
+        },
+
+        preferredDate: new Date(
+          `${schedule.preferredDate}T00:00:00`,
+        ).toISOString(),
+
+        preferredTimeSlot: schedule.preferredTimeSlot,
+        instructions: schedule.instructions,
+        wasteImage: schedule.wasteImage,
+      };
+
+      const response = await fetch(
+        `${API_URL}/api/v1/requests`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify(payload),
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Failed to submit pickup request.",
+        );
+      }
+
+      alert(
+        result.message || "Pickup request submitted successfully!",
+      );
+
+      window.location.href = "/dashboard/requests";
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // ==========================================
+  // LOADING STATE
+  // ==========================================
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="mx-auto mb-3 h-9 w-9 animate-spin text-green-600" />
+          <p className="text-sm text-slate-500">
+            Loading pickup information...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // MAIN UI
+  // ==========================================
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-8 pb-12">
+
+      {/* HEADER */}
+
+      <div>
+        <div className="mb-3 flex items-center gap-2 text-sm font-medium text-green-700">
+          <Recycle size={18} />
+          EcoNexa Pickup Service
+        </div>
+
+        <h1 className="text-2xl font-bold tracking-tight text-green-950 sm:text-3xl">
+          Request a Waste Pickup
+        </h1>
+
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+          Schedule a convenient waste collection and help us
+          build a cleaner, greener tomorrow.
+        </p>
+      </div>
+
+      {/* STEP PROGRESS */}
+
+      <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
+
+        <div className="mb-6 flex items-center justify-between gap-2">
+          {steps.map((title, index) => (
+            <div
+              key={title}
+              className="flex flex-1 flex-col items-center gap-2"
+            >
+              <div
+                className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition ${
+                  index <= step
+                    ? "bg-green-600 text-white"
+                    : "bg-slate-100 text-slate-400"
+                }`}
+              >
+                {index < step ? (
+                  <Check size={18} />
+                ) : (
+                  index + 1
+                )}
+              </div>
+
+              <span
+                className={`hidden text-center text-xs font-semibold sm:block ${
+                  index <= step
+                    ? "text-green-700"
+                    : "text-slate-400"
+                }`}
+              >
+                {title}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+          <motion.div
+            className="h-full rounded-full bg-green-600"
+            animate={{
+              width: `${((step + 1) / steps.length) * 100}%`,
+            }}
+            transition={{ duration: 0.3 }}
+          />
+        </div>
+
+      </div>
+
+      {/* ERROR MESSAGE */}
+
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {/* STEP CONTENT */}
+
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={step}
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.2 }}
+          className="grid gap-6 lg:grid-cols-[1fr_320px]"
+        >
+
+          {/* LEFT CONTENT */}
+
+          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
+
+            {/* STEP 1 */}
+
+            {step === 0 && (
+              <div>
+                <div className="mb-6">
+                  <div className="mb-2 flex items-center gap-2">
+                    <Package className="text-green-600" />
+                    <h2 className="text-xl font-bold text-green-950">
+                      Select Waste Categories
+                    </h2>
+                  </div>
+
+                  <p className="text-sm text-slate-500">
+                    Select all types of waste you want us to collect.
+                  </p>
+                </div>
+
+                {categories.length === 0 ? (
+                  <div className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">
+                    No active waste categories are available.
+                  </div>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2">
+
+                    {categories.map((category) => {
+                      const selected = selectedItems.some(
+                        (item) => item.categoryId === category._id,
+                      );
+
+                      const selectedItem = selectedItems.find(
+                        (item) => item.categoryId === category._id,
+                      );
+
+                      return (
+                        <div
+                          key={category._id}
+                          className={`rounded-2xl border p-4 transition ${
+                            selected
+                              ? "border-green-500 bg-green-50/60"
+                              : "border-slate-200 hover:border-green-300"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() =>
+                              toggleCategory(category._id)
+                            }
+                            className="w-full text-left"
+                          >
+                            <div className="flex items-start gap-3">
+
+                              {category.imageUrl ? (
+                                <img
+                                  src={category.imageUrl}
+                                  alt={category.name}
+                                  className="h-16 w-16 rounded-xl object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-green-100 text-green-700">
+                                  <Recycle size={28} />
+                                </div>
+                              )}
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <h3 className="font-bold text-slate-800">
+                                    {category.name}
+                                  </h3>
+
+                                  <div
+                                    className={`flex h-5 w-5 items-center justify-center rounded border ${
+                                      selected
+                                        ? "border-green-600 bg-green-600 text-white"
+                                        : "border-slate-300"
+                                    }`}
+                                  >
+                                    {selected && <Check size={13} />}
+                                  </div>
+                                </div>
+
+                                <p className="mt-1 text-xs text-slate-500">
+                                  {category.description ||
+                                    "Recyclable waste collection"}
+                                </p>
+
+                                <p className="mt-2 text-sm font-bold text-green-700">
+                                  ৳{category.pricePerKg}/kg
+                                </p>
+                              </div>
+
+                            </div>
+                          </button>
+
+                          {selected && (
+                            <div className="mt-4 border-t border-green-200 pt-3">
+                              <label className={labelClass}>
+                                Estimated Weight (kg)
+                              </label>
+
+                              <input
+                                type="number"
+                                min="0.1"
+                                step="0.1"
+                                value={selectedItem?.weight ?? ""}
+                                onChange={(event) =>
+                                  updateWeight(
+                                    category._id,
+                                    Number(event.target.value),
+                                  )
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* STEP 2 */}
+
+            {step === 1 && (
+              <div>
+                <div className="mb-6">
+                  <div className="mb-2 flex items-center gap-2">
+                    <MapPin className="text-green-600" />
+                    <h2 className="text-xl font-bold text-green-950">
+                      Pickup Address
+                    </h2>
+                  </div>
+
+                  <p className="text-sm text-slate-500">
+                    Where should our collection team pick up your waste?
+                  </p>
+                </div>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+
+                  <div>
+                    <label className={labelClass}>Division *</label>
+                    <input
+                      value={address.division}
+                      onChange={(e) =>
+                        setAddress({
+                          ...address,
+                          division: e.target.value,
+                        })
+                      }
+                      className={inputClass}
+                      placeholder="Division"
+                    />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>District *</label>
+                    <input
+                      value={address.district}
+                      onChange={(e) =>
+                        setAddress({
+                          ...address,
+                          district: e.target.value,
+                        })
+                      }
+                      className={inputClass}
+                      placeholder="Enter district"
+                    />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>City *</label>
+                    <input
+                      value={address.city}
+                      onChange={(e) =>
+                        setAddress({
+                          ...address,
+                          city: e.target.value,
+                        })
+                      }
+                      className={inputClass}
+                      placeholder="Enter city"
+                    />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Pickup Area *</label>
+                    <select
+                      value={address.areaId}
+                      onChange={(e) =>
+                        setAddress({
+                          ...address,
+                          areaId: e.target.value,
+                        })
+                      }
+                      className={inputClass}
+                    >
+                      <option value="">Select an area</option>
+
+                      {areas.map((area) => (
+                        <option key={area._id} value={area._id}>
+                          {area.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className={labelClass}>
+                      Street / House Address *
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={address.streetAddress}
+                      onChange={(e) =>
+                        setAddress({
+                          ...address,
+                          streetAddress: e.target.value,
+                        })
+                      }
+                      className={inputClass}
+                      placeholder="House number, road, street, landmark..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Postal Code</label>
+                    <input
+                      value={address.postalCode}
+                      onChange={(e) =>
+                        setAddress({
+                          ...address,
+                          postalCode: e.target.value,
+                        })
+                      }
+                      className={inputClass}
+                      placeholder="Postal code"
+                    />
+                  </div>
+
+                </div>
+              </div>
+            )}
+
+            {/* STEP 3 */}
+
+            {step === 2 && (
+              <div>
+                <div className="mb-6">
+                  <div className="mb-2 flex items-center gap-2">
+                    <CalendarDays className="text-green-600" />
+                    <h2 className="text-xl font-bold text-green-950">
+                      Pickup Schedule
+                    </h2>
+                  </div>
+
+                  <p className="text-sm text-slate-500">
+                    Choose your preferred collection date and time.
+                  </p>
+                </div>
+
+                <div className="space-y-6">
+
+                  <div>
+                    <label className={labelClass}>
+                      Preferred Pickup Date *
+                    </label>
+                    <input
+                      type="date"
+                      min={new Date().toLocaleDateString("en-CA")}
+                      value={schedule.preferredDate}
+                      onChange={(e) =>
+                        setSchedule({
+                          ...schedule,
+                          preferredDate: e.target.value,
+                        })
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>
+                      Preferred Time Slot *
+                    </label>
+
+                    <div className="grid gap-3 sm:grid-cols-3">
+
+                      {[
+                        {
+                          value: "MORNING",
+                          label: "Morning",
+                          time: "8 AM - 12 PM",
+                        },
+                        {
+                          value: "AFTERNOON",
+                          label: "Afternoon",
+                          time: "12 PM - 4 PM",
+                        },
+                        {
+                          value: "EVENING",
+                          label: "Evening",
+                          time: "4 PM - 8 PM",
+                        },
+                      ].map((slot) => (
+                        <button
+                          key={slot.value}
+                          type="button"
+                          onClick={() =>
+                            setSchedule({
+                              ...schedule,
+                              preferredTimeSlot: slot.value,
+                            })
+                          }
+                          className={`rounded-xl border p-4 text-left transition ${
+                            schedule.preferredTimeSlot === slot.value
+                              ? "border-green-500 bg-green-50"
+                              : "border-slate-200 hover:border-green-300"
+                          }`}
+                        >
+                          <Clock
+                            className={`mb-3 ${
+                              schedule.preferredTimeSlot === slot.value
+                                ? "text-green-600"
+                                : "text-slate-400"
+                            }`}
+                          />
+
+                          <p className="font-bold text-slate-800">
+                            {slot.label}
+                          </p>
+
+                          <p className="mt-1 text-xs text-slate-500">
+                            {slot.time}
+                          </p>
+                        </button>
+                      ))}
+
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>
+                      Special Instructions
+                    </label>
+
+                    <textarea
+                      rows={4}
+                      value={schedule.instructions}
+                      onChange={(e) =>
+                        setSchedule({
+                          ...schedule,
+                          instructions: e.target.value,
+                        })
+                      }
+                      className={inputClass}
+                      placeholder="Any special instructions for our collection team?"
+                    />
+                  </div>
+
+                  <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
+                    <p className="font-semibold">
+                      <Truck className="mr-2 inline h-4 w-4" />
+                      Pickup information
+                    </p>
+
+                    <p className="mt-1 text-xs leading-5 text-blue-700">
+                      Our team will review your request and confirm the
+                      collection schedule.
+                    </p>
+                  </div>
+
+                </div>
+              </div>
+            )}
+
+            {/* STEP 4 */}
+
+            {step === 3 && (
+              <div>
+                <div className="mb-6">
+                  <div className="mb-2 flex items-center gap-2">
+                    <CheckCircle2 className="text-green-600" />
+                    <h2 className="text-xl font-bold text-green-950">
+                      Review Your Request
+                    </h2>
+                  </div>
+
+                  <p className="text-sm text-slate-500">
+                    Check all information before submitting.
+                  </p>
+                </div>
+
+                {/* SELECTED ITEMS */}
+
+                <div className="mb-6">
+                  <h3 className="mb-3 font-bold text-slate-800">
+                    Selected Waste Categories
+                  </h3>
+
+                  <div className="overflow-hidden rounded-xl border border-slate-200">
+
+                    {estimatedItems.map((item) => (
+                      <div
+                        key={item.categoryId}
+                        className="flex items-center justify-between gap-3 border-b border-slate-100 p-4 last:border-0"
+                      >
+                        <div>
+                          <p className="font-semibold text-slate-800">
+                            {item.category?.name}
+                          </p>
+
+                          <p className="mt-1 text-xs text-slate-500">
+                            {item.weight} kg × ৳
+                            {item.category?.pricePerKg}
+                          </p>
+                        </div>
+
+                        <p className="font-bold text-green-700">
+                          ৳{item.estimatedCost.toFixed(2)}
+                        </p>
+                      </div>
+                    ))}
+
+                  </div>
+                </div>
+
+                {/* ADDRESS */}
+
+                <div className="mb-6 rounded-xl border border-slate-200 p-4">
+                  <h3 className="mb-3 font-bold text-slate-800">
+                    <MapPin className="mr-2 inline text-green-600" size={18} />
+                    Pickup Address
+                  </h3>
+
+                  <p className="text-sm text-slate-600">
+                    {address.streetAddress}
+                  </p>
+
+                  <p className="mt-1 text-sm text-slate-500">
+                    {address.city}, {address.district},{" "}
+                    {address.division}
+                  </p>
+
+                  <p className="mt-1 text-xs text-slate-500">
+                    Area:{" "}
+                    {areas.find((area) => area._id === address.areaId)
+                      ?.name || "Not selected"}
+                  </p>
+                </div>
+
+                {/* SCHEDULE */}
+
+                <div className="mb-6 rounded-xl border border-slate-200 p-4">
+                  <h3 className="mb-3 font-bold text-slate-800">
+                    <CalendarDays className="mr-2 inline text-green-600" size={18} />
+                    Pickup Schedule
+                  </h3>
+
+                  <p className="text-sm text-slate-600">
+                    Date: {schedule.preferredDate}
+                  </p>
+
+                  <p className="mt-1 text-sm text-slate-600">
+                    Time: {schedule.preferredTimeSlot}
+                  </p>
+
+                  {schedule.instructions && (
+                    <p className="mt-2 text-sm text-slate-500">
+                      Instructions: {schedule.instructions}
+                    </p>
+                  )}
+                </div>
+
+                {/* TOTAL */}
+
+                <div className="rounded-xl bg-green-50 p-5">
+                  <div className="flex justify-between text-sm text-slate-600">
+                    <span>Total Estimated Weight</span>
+                    <span className="font-bold">
+                      {totalWeight} kg
+                    </span>
+                  </div>
+
+                  <div className="mt-3 flex justify-between border-t border-green-200 pt-3">
+                    <span className="font-bold text-green-950">
+                      Estimated Amount
+                    </span>
+
+                    <span className="text-xl font-bold text-green-700">
+                      ৳{estimatedFee.toFixed(2)}
+                    </span>
+                  </div>
+
+                  <p className="mt-3 text-xs leading-5 text-slate-500">
+                    This is an estimated amount. The final amount
+                    will be calculated using the actual collected
+                    weight.
+                  </p>
+                </div>
+
+              </div>
+            )}
+
+            {/* FOOTER BUTTONS */}
+
+            <div className="mt-8 flex flex-col-reverse justify-between gap-3 border-t border-slate-100 pt-6 sm:flex-row">
+
+              <button
+                type="button"
+                onClick={previousStep}
+                disabled={step === 0 || submitting}
+                className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ArrowLeft size={17} />
+                Previous
+              </button>
+
+              {step < 3 ? (
+                <button
+                  type="button"
+                  onClick={nextStep}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-green-700"
+                >
+                  Continue
+                  <ArrowRight size={17} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSubmit}
+                  disabled={submitting}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-green-700 disabled:opacity-60"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Submitting...
+                    </>
+                  ) : (
+                    <>
+                      Submit Request
+                      <Check size={17} />
+                    </>
+                  )}
+                </button>
+              )}
+
+            </div>
+
+          </div>
+
+          {/* RIGHT SIDEBAR */}
+
+          <aside className="space-y-5">
+
+            <div className="rounded-2xl bg-green-950 p-6 text-white">
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-green-800">
+                <Leaf size={25} />
+              </div>
+
+              <h3 className="text-lg font-bold">
+                Make Every Pickup Count
+              </h3>
+
+              <p className="mt-2 text-sm leading-6 text-green-100">
+                Your recyclable waste can become a valuable resource.
+                Together, we can create a cleaner environment.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+              <h3 className="mb-4 font-bold text-slate-800">
+                Request Summary
+              </h3>
+
+              <div className="space-y-3 text-sm">
+
+                <div className="flex justify-between text-slate-500">
+                  <span>Selected Categories</span>
+                  <span className="font-bold text-slate-800">
+                    {selectedItems.length}
+                  </span>
+                </div>
+
+                <div className="flex justify-between text-slate-500">
+                  <span>Estimated Weight</span>
+                  <span className="font-bold text-slate-800">
+                    {totalWeight} kg
+                  </span>
+                </div>
+
+                <div className="flex justify-between border-t border-slate-100 pt-3">
+                  <span className="font-semibold text-slate-700">
+                    Estimated Amount
+                  </span>
+
+                  <span className="font-bold text-green-700">
+                    ৳{estimatedFee.toFixed(2)}
+                  </span>
+                </div>
+
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+              <h3 className="mb-3 font-bold text-slate-800">
+                How It Works
+              </h3>
+
+              <div className="space-y-4">
+
+                {[
+                  "Select recyclable waste",
+                  "Provide pickup address",
+                  "Choose collection schedule",
+                  "Submit your request",
+                ].map((item, index) => (
+                  <div key={item} className="flex items-center gap-3">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-100 text-xs font-bold text-green-700">
+                      {index + 1}
+                    </div>
+
+                    <p className="text-sm text-slate-600">
+                      {item}
+                    </p>
+                  </div>
+                ))}
+
+              </div>
+            </div>
+
+          </aside>
+
+        </motion.div>
+      </AnimatePresence>
+
+    </div>
+  );
+}

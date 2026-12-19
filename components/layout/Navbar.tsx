@@ -89,9 +89,17 @@ export function Navbar() {
                   onClick={() => setDropdownOpen((prev) => !prev)}
                   className="flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium text-[#1E293B] hover:bg-[#F8FAFC] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
                 >
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#DCFCE7] text-xs font-semibold text-[#14532D]">
-                    {userProfile.name.charAt(0).toUpperCase()}
-                  </div>
+                  {userProfile.avatarUrl ? (
+                    <img
+                      src={userProfile.avatarUrl}
+                      alt={userProfile.name}
+                      className="h-6 w-6 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#DCFCE7] text-xs font-semibold text-[#14532D]">
+                      {userProfile.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
                   <span className="max-w-[120px] truncate">
                     {userProfile.name}
                   </span>
@@ -198,6 +206,27 @@ export function Navbar() {
           <div className="mt-4 border-t border-[#E2E8F0] pt-4 dark:border-slate-800">
             {isAuthenticated && userProfile ? (
               <div className="flex flex-col gap-2">
+                <div className="mb-1 flex items-center gap-3 rounded-xl bg-[#F8FAFC] px-3 py-2.5 dark:bg-slate-900">
+                  {userProfile.avatarUrl ? (
+                    <img
+                      src={userProfile.avatarUrl}
+                      alt={userProfile.name}
+                      className="h-9 w-9 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#DCFCE7] text-sm font-semibold text-[#14532D]">
+                      {userProfile.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#1E293B] dark:text-slate-100">
+                      {userProfile.name}
+                    </p>
+                    <p className="truncate text-xs text-[#64748B] dark:text-slate-400">
+                      {userProfile.role}
+                    </p>
+                  </div>
+                </div>
                 <Link
                   href={dashboardHref}
                   onClick={() => setMobileOpen(false)}

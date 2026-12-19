@@ -237,8 +237,16 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
                 }}
                 className="flex items-center gap-2 rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-sm hover:bg-[#F8FAFC]"
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DCFCE7] text-xs font-semibold text-[#14532D]">
-                  {userProfile?.name?.charAt(0).toUpperCase() ?? "U"}
+                <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[#DCFCE7] text-xs font-semibold text-[#14532D]">
+                  {userProfile?.avatarUrl ? (
+                    <img
+                      src={userProfile.avatarUrl}
+                      alt={userProfile.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    userProfile?.name?.charAt(0).toUpperCase() ?? "U"
+                  )}
                 </div>
                 <div className="hidden text-left sm:block">
                   <p className="max-w-[140px] truncate text-xs font-medium text-[#1E293B]">

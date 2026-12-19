@@ -15,7 +15,21 @@ export interface UserProfileData {
   role: UserRole;
   address?: string;
   avatarUrl?: string;
+  dateOfBirth?: string;
+  gender?: "MALE" | "FEMALE" | "OTHER";
+  division?: string;
+  district?: string;
+  city?: string;
+  streetAddress?: string;
+  postalCode?: string;
+  about?: string;
   isActive: boolean;
+}
+
+export const PROFILE_UPDATED_EVENT = "econexa:profile-updated";
+
+export function notifyProfileUpdated() {
+  window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT));
 }
 
 export function useAuth() {
@@ -102,6 +116,18 @@ export function useAuth() {
       active = false;
     };
   }, [sessionUserId]);
+
+  useEffect(() => {
+    const handleProfileUpdated = () => {
+      void fetchProfile(sessionUserId);
+    };
+
+    window.addEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdated);
+
+    return () => {
+      window.removeEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdated);
+    };
+  }, [fetchProfile, sessionUserId]);
 
   const logout = useCallback(async () => {
     await authClient.signOut();

@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   UserRound,
@@ -18,13 +17,15 @@ import {
   Leaf,
   ShieldCheck,
   FileText,
-  ImagePlus,
   X,
-  RefreshCw,
 } from "lucide-react";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+import { apiClient, ApiError } from "@/lib/apiClient";
+import {
+  notifyProfileUpdated,
+  useAuth,
+  type UserProfileData,
+} from "@/hooks/useAuth";
 
 interface CustomerProfile {
   _id?: string;
@@ -42,118 +43,109 @@ interface CustomerProfile {
   profileImage: string;
 }
 
-const initialProfile: CustomerProfile = {
-  name: "",
-  email: "",
-  phone: "",
-  dateOfBirth: "",
-  gender: "",
-  division: "",
-  district: "",
-  city: "",
-  streetAddress: "",
-  postalCode: "",
-  about: "",
-  profileImage: "",
-};
-
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-green-500 focus:ring-4 focus:ring-green-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white";
 
 const labelClass =
   "mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300";
 
-export default function CustomerProfilePage() {
-  const [profile, setProfile] =
-    useState<CustomerProfile>(initialProfile);
+function toCustomerProfile(data: UserProfileData): CustomerProfile {
+  return {
+    _id: data._id,
+    name: data.name ?? "",
+    email: data.email ?? "",
+    phone: data.phone ?? "",
+    dateOfBirth: data.dateOfBirth ? String(data.dateOfBirth).slice(0, 10) : "",
+    gender: data.gender ?? "",
+    division: data.division ?? "",
+    district: data.district ?? "",
+    city: data.city ?? "",
+    streetAddress: data.streetAddress ?? "",
+    postalCode: data.postalCode ?? "",
+    about: data.about ?? "",
+    profileImage: data.avatarUrl ?? "",
+  };
+}
 
-  const [form, setForm] =
-    useState<CustomerProfile>(initialProfile);
+function buildUpdatePayload(source: CustomerProfile) {
+  return {
+    name: source.name.trim(),
+    phone: source.phone.trim(),
+    dateOfBirth: source.dateOfBirth
+      ? new Date(`${source.dateOfBirth}T00:00:00.000Z`).toISOString()
+      : "",
+    gender: source.gender,
+    division: source.division.trim(),
+    district: source.district.trim(),
+    city: source.city.trim(),
+    streetAddress: source.streetAddress.trim(),
+    postalCode: source.postalCode.trim(),
+    about: source.about.trim(),
+    avatarUrl: source.profileImage,
+  };
+}
 
-  const [loading, setLoading] = useState(true);
+function readImageAsCompressedDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onerror = () => reject(new Error("Could not read the image file."));
+    reader.onload = () => {
+      const image = new window.Image();
+
+      image.onerror = () => reject(new Error("Please select a valid image."));
+      image.onload = () => {
+        const maxSize = 320;
+        const scale = Math.min(
+          1,
+          maxSize / Math.max(image.width, image.height),
+        );
+        const width = Math.max(1, Math.round(image.width * scale));
+        const height = Math.max(1, Math.round(image.height * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+
+        const context = canvas.getContext("2d");
+        if (!context) {
+          reject(new Error("Could not process the image."));
+          return;
+        }
+
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, width, height);
+        context.drawImage(image, 0, 0, width, height);
+
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      image.src = String(reader.result);
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+function ProfileEditor({
+  initialProfile,
+  token,
+}: {
+  initialProfile: CustomerProfile;
+  token: string;
+}) {
+  const [profile, setProfile] = useState<CustomerProfile>(initialProfile);
+  const [form, setForm] = useState<CustomerProfile>(initialProfile);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // =====================================
-  // LOAD PROFILE
-  // =====================================
-
-  const fetchProfile = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(
-        `${API_URL}/users/me/profile`,
-        {
-          method: "GET",
-          credentials: "include",
-          cache: "no-store",
-        }
-      );
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result.message || "Failed to load profile."
-        );
-      }
-
-      const data = result.data || result.profile || result;
-
-      const formattedProfile: CustomerProfile = {
-        ...initialProfile,
-        ...data,
-        dateOfBirth: data.dateOfBirth
-          ? String(data.dateOfBirth).slice(0, 10)
-          : "",
-      };
-
-      setProfile(formattedProfile);
-      setForm(formattedProfile);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchProfile();
-  }, [fetchProfile]);
-
-  // =====================================
-  // UPDATE FORM
-  // =====================================
-
-  const updateField = (
-    field: keyof CustomerProfile,
-    value: string
-  ) => {
-    setForm((previous) => ({
-      ...previous,
-      [field]: value,
-    }));
-
-    setErrors((previous) => ({
-      ...previous,
-      [field]: "",
-    }));
-
+  const updateField = (field: keyof CustomerProfile, value: string) => {
+    setForm((previous) => ({ ...previous, [field]: value }));
+    setErrors((previous) => ({ ...previous, [field]: "" }));
     setSuccess("");
   };
-
-  // =====================================
-  // VALIDATION
-  // =====================================
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -183,27 +175,17 @@ export default function CustomerProfilePage() {
 
     if (form.dateOfBirth) {
       const date = new Date(form.dateOfBirth);
-
-      if (
-        Number.isNaN(date.getTime()) ||
-        date.getTime() > Date.now()
-      ) {
+      if (Number.isNaN(date.getTime()) || date.getTime() > Date.now()) {
         newErrors.dateOfBirth = "Enter a valid past date.";
       }
     }
 
     setErrors(newErrors);
-
     return Object.keys(newErrors).length === 0;
   };
 
-  // =====================================
-  // SAVE PROFILE
-  // =====================================
-
   const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
-
     if (!validateForm()) return;
 
     try {
@@ -211,64 +193,34 @@ export default function CustomerProfilePage() {
       setError("");
       setSuccess("");
 
-      const {
-        email,
-        _id,
-        ...updateData
-      } = form;
+      const res = await apiClient<UserProfileData>("/users/me", {
+        method: "PATCH",
+        token,
+        body: buildUpdatePayload(form),
+      });
 
-      const response = await fetch(
-        `${API_URL}/users/me/profile`,
-        {
-          method: "PATCH",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(updateData),
-        }
-      );
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result.message || "Failed to save profile."
-        );
-      }
-
-      const data = result.data || result.profile;
-
-      const updatedProfile: CustomerProfile = {
-        ...form,
-        ...(data || {}),
-        email: profile.email,
-      };
-
-      setProfile(updatedProfile);
-      setForm(updatedProfile);
-
+      const updated = toCustomerProfile(res.data);
+      setProfile(updated);
+      setForm(updated);
+      notifyProfileUpdated();
       setSuccess("Profile updated successfully!");
     } catch (err) {
       setError(
-        err instanceof Error
+        err instanceof ApiError
           ? err.message
-          : "Unable to save profile."
+          : err instanceof Error
+            ? err.message
+            : "Unable to save profile.",
       );
     } finally {
       setSaving(false);
     }
   };
 
-  // =====================================
-  // IMAGE UPLOAD
-  // =====================================
-
   const handleImageUpload = async (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
-
     if (!file) return;
 
     event.target.value = "";
@@ -288,71 +240,61 @@ export default function CustomerProfilePage() {
       setError("");
       setSuccess("");
 
-      const formData = new FormData();
-      formData.append("image", file);
+      const dataUrl = await readImageAsCompressedDataUrl(file);
 
-      const response = await fetch(
-        `${API_URL}/users/me/profile/image`,
-        {
-          method: "POST",
-          credentials: "include",
-          body: formData,
-        }
-      );
+      const res = await apiClient<UserProfileData>("/users/me", {
+        method: "PATCH",
+        token,
+        body: { avatarUrl: dataUrl },
+      });
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result.message || "Image upload failed."
-        );
-      }
-
-      const imageUrl =
-        result.data?.profileImage || result.profileImage;
-
-      if (!imageUrl) {
-        throw new Error("Image URL was not returned.");
-      }
-
-      setForm((previous) => ({
-        ...previous,
-        profileImage: imageUrl,
-      }));
-
-      setProfile((previous) => ({
-        ...previous,
-        profileImage: imageUrl,
-      }));
-
-      setSuccess("Profile picture uploaded successfully.");
+      const nextAvatar = res.data.avatarUrl ?? dataUrl;
+      setProfile((previous) => ({ ...previous, profileImage: nextAvatar }));
+      setForm((previous) => ({ ...previous, profileImage: nextAvatar }));
+      notifyProfileUpdated();
+      setSuccess("Profile picture updated successfully.");
     } catch (err) {
       setError(
-        err instanceof Error
+        err instanceof ApiError
           ? err.message
-          : "Image upload failed."
+          : err instanceof Error
+            ? err.message
+            : "Image upload failed.",
       );
     } finally {
       setUploading(false);
     }
   };
 
-  // =====================================
-  // REMOVE IMAGE
-  // =====================================
+  const removeImage = async () => {
+    try {
+      setUploading(true);
+      setError("");
+      setSuccess("");
 
-  const removeImage = () => {
-    setForm((previous) => ({
-      ...previous,
-      profileImage: "",
-    }));
+      const res = await apiClient<UserProfileData>("/users/me", {
+        method: "PATCH",
+        token,
+        body: { avatarUrl: "" },
+      });
 
-    setSuccess("");
+      const nextAvatar = res.data.avatarUrl ?? "";
+      setProfile((previous) => ({ ...previous, profileImage: nextAvatar }));
+      setForm((previous) => ({ ...previous, profileImage: nextAvatar }));
+      notifyProfileUpdated();
+      setSuccess("Profile picture removed.");
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : "Unable to remove profile picture.",
+      );
+    } finally {
+      setUploading(false);
+    }
   };
-
-  // =====================================
-  // RESET FORM
-  // =====================================
 
   const resetForm = () => {
     setForm(profile);
@@ -361,16 +303,12 @@ export default function CustomerProfilePage() {
     setSuccess("");
   };
 
-  // =====================================
-  // REUSABLE INPUT RENDERER
-  // =====================================
-
   const renderInput = (
     label: string,
     field: keyof CustomerProfile,
     placeholder: string,
     type = "text",
-    icon?: React.ReactNode
+    icon?: React.ReactNode,
   ) => (
     <div>
       <label htmlFor={field} className={labelClass}>
@@ -388,53 +326,19 @@ export default function CustomerProfilePage() {
           id={field}
           type={type}
           value={String(form[field] || "")}
-          onChange={(event) =>
-            updateField(field, event.target.value)
-          }
+          onChange={(event) => updateField(field, event.target.value)}
           placeholder={placeholder}
-          className={`${inputClass} ${
-            icon ? "pl-11" : ""
-          } ${
-            errors[field]
-              ? "border-red-500 focus:border-red-500"
-              : ""
+          className={`${inputClass} ${icon ? "pl-11" : ""} ${
+            errors[field] ? "border-red-500 focus:border-red-500" : ""
           }`}
         />
       </div>
 
       {errors[field] && (
-        <p className="mt-1 text-xs text-red-500">
-          {errors[field]}
-        </p>
+        <p className="mt-1 text-xs text-red-500">{errors[field]}</p>
       )}
     </div>
   );
-
-  // =====================================
-  // LOADING
-  // =====================================
-
-  if (loading) {
-    return (
-      <main className="min-h-screen bg-slate-50 p-6 dark:bg-[#020617]">
-        <div className="mx-auto max-w-6xl animate-pulse space-y-6">
-          <div className="h-12 w-64 rounded-lg bg-slate-200 dark:bg-slate-800" />
-
-          <div className="rounded-3xl bg-white p-8 dark:bg-slate-900">
-            <div className="mb-8 h-28 w-28 rounded-full bg-slate-200 dark:bg-slate-800" />
-            <div className="grid gap-6 md:grid-cols-2">
-              {Array.from({ length: 10 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="h-14 rounded-xl bg-slate-200 dark:bg-slate-800"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </main>
-    );
-  }
 
   // =====================================
   // MAIN PAGE
@@ -491,11 +395,11 @@ export default function CustomerProfilePage() {
 
             <button
               type="button"
-              onClick={fetchProfile}
+              onClick={() => setError("")}
               className="flex shrink-0 items-center gap-2 font-semibold"
             >
-              <RefreshCw size={15} />
-              Retry
+              <X size={15} />
+              Dismiss
             </button>
           </div>
         )}
@@ -524,19 +428,13 @@ export default function CustomerProfilePage() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <UserRound
-                        size={55}
-                        className="text-green-600"
-                      />
+                      <UserRound size={55} className="text-green-600" />
                     )}
                   </div>
 
                   <label className="absolute bottom-1 right-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-green-600 text-white shadow-lg transition hover:bg-green-700">
                     {uploading ? (
-                      <LoaderCircle
-                        size={18}
-                        className="animate-spin"
-                      />
+                      <LoaderCircle size={18} className="animate-spin" />
                     ) : (
                       <Camera size={18} />
                     )}
@@ -564,8 +462,9 @@ export default function CustomerProfilePage() {
                 {form.profileImage && (
                   <button
                     type="button"
-                    onClick={removeImage}
-                    className="flex items-center gap-1 text-sm font-semibold text-red-500 hover:text-red-600"
+                    onClick={() => void removeImage()}
+                    disabled={uploading}
+                    className="flex items-center gap-1 text-sm font-semibold text-red-500 hover:text-red-600 disabled:opacity-50"
                   >
                     <X size={15} />
                     Remove picture
@@ -624,7 +523,7 @@ export default function CustomerProfilePage() {
                   "name",
                   "Enter your full name",
                   "text",
-                  <UserRound size={17} />
+                  <UserRound size={17} />,
                 )}
 
                 {/* EMAIL READ ONLY */}
@@ -658,7 +557,7 @@ export default function CustomerProfilePage() {
                   "phone",
                   "Enter your phone number",
                   "tel",
-                  <Phone size={17} />
+                  <Phone size={17} />,
                 )}
 
                 {renderInput(
@@ -666,7 +565,7 @@ export default function CustomerProfilePage() {
                   "dateOfBirth",
                   "",
                   "date",
-                  <CalendarDays size={17} />
+                  <CalendarDays size={17} />,
                 )}
 
                 <div>
@@ -682,12 +581,9 @@ export default function CustomerProfilePage() {
                     className={inputClass}
                   >
                     <option value="">Select gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                    <option value="Prefer not to say">
-                      Prefer not to say
-                    </option>
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                    <option value="OTHER">Other</option>
                   </select>
                 </div>
               </div>
@@ -712,29 +608,13 @@ export default function CustomerProfilePage() {
               </div>
 
               <div className="grid gap-5 md:grid-cols-2">
-                {renderInput(
-                  "Division",
-                  "division",
-                  "Enter division"
-                )}
+                {renderInput("Division", "division", "Enter division")}
 
-                {renderInput(
-                  "District",
-                  "district",
-                  "Enter district"
-                )}
+                {renderInput("District", "district", "Enter district")}
 
-                {renderInput(
-                  "City / Area",
-                  "city",
-                  "Enter city or area"
-                )}
+                {renderInput("City / Area", "city", "Enter city or area")}
 
-                {renderInput(
-                  "Postal Code",
-                  "postalCode",
-                  "Enter postal code"
-                )}
+                {renderInput("Postal Code", "postalCode", "Enter postal code")}
               </div>
 
               <div className="mt-5">
@@ -746,10 +626,7 @@ export default function CustomerProfilePage() {
                   rows={3}
                   value={form.streetAddress}
                   onChange={(event) =>
-                    updateField(
-                      "streetAddress",
-                      event.target.value
-                    )
+                    updateField("streetAddress", event.target.value)
                   }
                   placeholder="House number, road, block, landmark..."
                   className={inputClass}
@@ -779,18 +656,14 @@ export default function CustomerProfilePage() {
                 rows={4}
                 maxLength={500}
                 value={form.about}
-                onChange={(event) =>
-                  updateField("about", event.target.value)
-                }
+                onChange={(event) => updateField("about", event.target.value)}
                 placeholder="Write something about yourself..."
                 className={inputClass}
               />
 
               <div className="mt-2 flex justify-between">
                 {errors.about ? (
-                  <p className="text-xs text-red-500">
-                    {errors.about}
-                  </p>
+                  <p className="text-xs text-red-500">{errors.about}</p>
                 ) : (
                   <span />
                 )}
@@ -819,10 +692,7 @@ export default function CustomerProfilePage() {
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-green-600/20 transition hover:-translate-y-0.5 hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving ? (
-                  <LoaderCircle
-                    size={18}
-                    className="animate-spin"
-                  />
+                  <LoaderCircle size={18} className="animate-spin" />
                 ) : (
                   <Save size={18} />
                 )}
@@ -835,10 +705,7 @@ export default function CustomerProfilePage() {
 
         {/* BOTTOM SECURITY NOTE */}
         <div className="mt-6 flex items-start gap-3 rounded-2xl border border-green-100 bg-green-50/70 p-5 dark:border-green-900 dark:bg-green-950/20">
-          <ShieldCheck
-            size={22}
-            className="shrink-0 text-green-600"
-          />
+          <ShieldCheck size={22} className="shrink-0 text-green-600" />
 
           <div>
             <h4 className="text-sm font-bold text-green-900 dark:text-green-300">
@@ -852,8 +719,51 @@ export default function CustomerProfilePage() {
             </p>
           </div>
         </div>
-
       </div>
     </main>
+  );
+}
+
+export default function CustomerProfilePage() {
+  const { userProfile, token, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <main className="min-h-screen bg-slate-50 p-6 dark:bg-[#020617]">
+        <div className="mx-auto max-w-6xl animate-pulse space-y-6">
+          <div className="h-12 w-64 rounded-lg bg-slate-200 dark:bg-slate-800" />
+
+          <div className="rounded-3xl bg-white p-8 dark:bg-slate-900">
+            <div className="mb-8 h-28 w-28 rounded-full bg-slate-200 dark:bg-slate-800" />
+            <div className="grid gap-6 md:grid-cols-2">
+              {Array.from({ length: 10 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="h-14 rounded-xl bg-slate-200 dark:bg-slate-800"
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (!userProfile || !token) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6 dark:bg-[#020617]">
+        <div className="flex items-center gap-3 rounded-2xl border border-red-200 bg-white p-8 text-sm font-semibold text-red-600 shadow-sm dark:border-red-900 dark:bg-slate-900">
+          <AlertCircle size={20} />
+          Unable to load your profile. Please sign in again.
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <ProfileEditor
+      initialProfile={toCustomerProfile(userProfile)}
+      token={token}
+    />
   );
 }
