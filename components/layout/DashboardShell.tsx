@@ -16,6 +16,7 @@ import {
   Menu,
   PlusCircle,
   Recycle,
+  ShieldCheck,
   User,
   Users,
   X,
@@ -58,6 +59,7 @@ const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
   ],
   ADMIN: [
     { label: "Overview", href: "/admin/dashboard", icon: LayoutDashboard },
+    { label: "Users & Roles", href: "/admin/users", icon: ShieldCheck },
     { label: "Categories", href: "/admin/categories", icon: Layers },
     { label: "Operators", href: "/admin/operators", icon: Users },
     { label: "Areas", href: "/admin/areas", icon: MapPin },
