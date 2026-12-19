@@ -1,5 +1,6 @@
 import { apiClient } from "@/lib/apiClient";
 import { getAuthToken } from "@/lib/auth-client";
+import type { ApiMeta } from "@/lib/types";
 
 export interface Category {
   _id: string;
@@ -23,32 +24,18 @@ export interface CategoryPayload {
   isActive?: boolean;
 }
 
-export interface CategoryMeta {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
 export interface CategoryListResponse {
   items: Category[];
-  meta: CategoryMeta;
+  meta: ApiMeta;
 }
 
-interface ApiResponse<T> {
-  success: boolean;
-  message: string;
-  data: T;
-  meta?: CategoryMeta;
-}
-
-const getHeaders = async () => {
+async function requireToken(): Promise<string> {
   const token = await getAuthToken();
-
-  return {
-    Authorization: `Bearer ${token}`,
-  };
-};
+  if (!token) {
+    throw new Error("Please sign in again to manage categories.");
+  }
+  return token;
+}
 
 export const getAdminCategories = async (params?: {
   search?: string;
@@ -57,61 +44,65 @@ export const getAdminCategories = async (params?: {
   page?: number;
   limit?: number;
 }): Promise<CategoryListResponse> => {
-  const headers = await getHeaders();
+  const token = await requireToken();
+  const query = new URLSearchParams();
 
-  const response = await apiClient.get<ApiResponse<Category[]>>(
-    "/categories/",
-    {
-      headers,
-      params,
-    },
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") {
+        query.append(key, String(value));
+      }
+    });
+  }
+
+  const qs = query.toString();
+  const res = await apiClient<Category[]>(
+    qs ? `/categories?${qs}` : "/categories",
+    { token },
   );
 
+  const items = Array.isArray(res.data) ? res.data : [];
+
   return {
-    items: response.data.data,
-    meta: response.data.meta || {
+    items,
+    meta: res.meta ?? {
       page: 1,
       limit: 20,
-      total: response.data.data.length,
+      total: items.length,
       totalPages: 1,
     },
   };
 };
 
-export const createCategory = async (payload: CategoryPayload) => {
-  const headers = await getHeaders();
-
-  const response = await apiClient.post<ApiResponse<Category>>(
-    "/categories/",
-    payload,
-    { headers },
-  );
-
-  return response.data.data;
+export const createCategory = async (
+  payload: CategoryPayload,
+): Promise<Category> => {
+  const token = await requireToken();
+  const res = await apiClient<Category>("/categories", {
+    method: "POST",
+    token,
+    body: payload,
+  });
+  return res.data;
 };
 
 export const updateCategory = async (
   id: string,
   payload: Partial<CategoryPayload>,
-) => {
-  const headers = await getHeaders();
-
-  const response = await apiClient.patch<ApiResponse<Category>>(
-    `/categories/${id}`,
-    payload,
-    { headers },
-  );
-
-  return response.data.data;
+): Promise<Category> => {
+  const token = await requireToken();
+  const res = await apiClient<Category>(`/categories/${id}`, {
+    method: "PATCH",
+    token,
+    body: payload,
+  });
+  return res.data;
 };
 
 export const deleteCategory = async (id: string) => {
-  const headers = await getHeaders();
-
-  const response = await apiClient.delete<ApiResponse<Category>>(
-    `/categories/${id}`,
-    { headers },
-  );
-
-  return response.data;
+  const token = await requireToken();
+  return apiClient<Category>(`/categories/${id}`, {
+    method: "DELETE",
+    token,
+  });
 };

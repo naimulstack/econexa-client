@@ -71,9 +71,9 @@ export default function AdminCategoriesPage() {
       setCategories(result.items);
       setTotal(result.meta.total);
       setTotalPages(result.meta.totalPages);
-    } catch (err: any) {
+    } catch (err) {
       setError(
-        err?.response?.data?.message || "Failed to load categories.",
+        err instanceof Error ? err.message : "Failed to load categories.",
       );
     } finally {
       setLoading(false);
@@ -81,8 +81,38 @@ export default function AdminCategoriesPage() {
   }, [search, status, sort, page]);
 
   useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
+    let active = true;
+
+    getAdminCategories({
+      search,
+      isActive: status,
+      sort,
+      page,
+      limit: 10,
+    })
+      .then((result) => {
+        if (active) {
+          setCategories(result.items);
+          setTotal(result.meta.total);
+          setTotalPages(result.meta.totalPages);
+          setError("");
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load categories.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [search, status, sort, page]);
 
   const openCreateDialog = () => {
     setEditingCategory(null);
@@ -139,9 +169,9 @@ export default function AdminCategoriesPage() {
 
       setIsDialogOpen(false);
       await fetchCategories();
-    } catch (err: any) {
+    } catch (err) {
       setError(
-        err?.response?.data?.message || "Something went wrong.",
+        err instanceof Error ? err.message : "Something went wrong.",
       );
     } finally {
       setSaving(false);
@@ -163,9 +193,9 @@ export default function AdminCategoriesPage() {
 
       setSuccess(result.message || "Category action completed.");
       await fetchCategories();
-    } catch (err: any) {
+    } catch (err) {
       setError(
-        err?.response?.data?.message || "Failed to delete category.",
+        err instanceof Error ? err.message : "Failed to delete category.",
       );
     }
   };
