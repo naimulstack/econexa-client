@@ -10,6 +10,8 @@ export const authClient = createAuthClient({
   plugins: [jwtClient()],
 });
 
+export const { signIn, signUp, signOut, useSession } = authClient;
+
 export async function getAuthToken(): Promise<string | null> {
   try {
     const { data, error } = await authClient.token();
