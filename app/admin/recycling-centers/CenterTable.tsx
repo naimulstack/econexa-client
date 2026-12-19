@@ -1,0 +1,272 @@
+
+"use client";
+
+import {
+  Eye,
+  Pencil,
+  Trash2,
+  MapPin,
+  Phone,
+  Recycle,
+  Building2,
+} from "lucide-react";
+
+import type { RecyclingCenter } from "@/lib/api/admin-recycling-center";
+
+interface CenterTableProps {
+  centers: RecyclingCenter[];
+  loading: boolean;
+  page: number;
+  limit: number;
+  onView: (center: RecyclingCenter) => void;
+  onEdit: (center: RecyclingCenter) => void;
+  onDelete: (center: RecyclingCenter) => void;
+}
+
+export default function CenterTable({
+  centers,
+  loading,
+  page,
+  limit,
+  onView,
+  onEdit,
+  onDelete,
+}: CenterTableProps) {
+  const getAreaName = (areaId: RecyclingCenter["areaId"]) => {
+    if (typeof areaId === "string") {
+      return "Area details unavailable";
+    }
+
+    return areaId?.name ?? "Unknown Area";
+  };
+
+  const getCategories = (
+    categoryIds: RecyclingCenter["acceptedCategoryIds"],
+  ) => {
+    return categoryIds.map((category) => {
+      if (typeof category === "string") {
+        return {
+          id: category,
+          name: "Category",
+        };
+      }
+
+      return {
+        id: category._id,
+        name: category.name,
+      };
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="space-y-4 p-6">
+          {[1, 2, 3, 4, 5].map((item) => (
+            <div
+              key={item}
+              className="h-14 animate-pulse rounded-lg bg-slate-100"
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (centers.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-green-50">
+          <Recycle className="h-8 w-8 text-green-600" />
+        </div>
+
+        <h3 className="text-lg font-semibold text-slate-800">
+          No Recycling Centers Found
+        </h3>
+
+        <p className="mt-2 max-w-sm text-sm text-slate-500">
+          There are no recycling centers to display.
+          Try changing your filters or add a new center.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[1050px] text-left">
+          <thead className="border-b border-slate-200 bg-slate-50">
+            <tr>
+              {[
+                "#",
+                "Center Name",
+                "Address",
+                "Area",
+                "Contact",
+                "Accepted Categories",
+                "Status",
+                "Actions",
+              ].map((heading) => (
+                <th
+                  key={heading}
+                  className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500"
+                >
+                  {heading}
+                </th>
+              ))}
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-slate-100">
+            {centers.map((center, index) => {
+              const categories = getCategories(
+                center.acceptedCategoryIds,
+              );
+
+              return (
+                <tr
+                  key={center._id}
+                  className="transition-colors hover:bg-green-50/40"
+                >
+                  <td className="px-5 py-4 text-sm text-slate-500">
+                    {(page - 1) * limit + index + 1}
+                  </td>
+
+                  <td className="px-5 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100">
+                        <Building2 className="h-5 w-5 text-green-700" />
+                      </div>
+
+                      <div>
+                        <p className="font-semibold text-slate-800">
+                          {center.name}
+                        </p>
+
+                        <p className="mt-1 text-xs text-slate-400">
+                          ID: {center._id.slice(-8)}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td className="max-w-[220px] px-5 py-4">
+                    <div className="flex items-start gap-2">
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
+
+                      <span className="line-clamp-2 text-sm text-slate-600">
+                        {center.address}
+                      </span>
+                    </div>
+                  </td>
+
+                  <td className="px-5 py-4">
+                    <span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700">
+                      {getAreaName(center.areaId)}
+                    </span>
+                  </td>
+
+                  <td className="px-5 py-4">
+                    {center.contactPhone ? (
+                      <div className="flex items-center gap-2 text-sm text-slate-600">
+                        <Phone className="h-4 w-4 text-slate-400" />
+                        {center.contactPhone}
+                      </div>
+                    ) : (
+                      <span className="text-sm text-slate-400">
+                        Not provided
+                      </span>
+                    )}
+                  </td>
+
+                  <td className="px-5 py-4">
+                    <div className="flex max-w-[200px] flex-wrap gap-1.5">
+                      {categories.length > 0 ? (
+                        <>
+                          {categories.slice(0, 2).map((category) => (
+                            <span
+                              key={category.id}
+                              className="rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700"
+                            >
+                              {category.name}
+                            </span>
+                          ))}
+
+                          {categories.length > 2 && (
+                            <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
+                              +{categories.length - 2} more
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-xs text-slate-400">
+                          No categories
+                        </span>
+                      )}
+                    </div>
+                  </td>
+
+                  <td className="px-5 py-4">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                        center.isActive
+                          ? "bg-green-100 text-green-700"
+                          : "bg-red-100 text-red-600"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          center.isActive
+                            ? "bg-green-600"
+                            : "bg-red-500"
+                        }`}
+                      />
+
+                      {center.isActive ? "Active" : "Inactive"}
+                    </span>
+                  </td>
+
+                  <td className="px-5 py-4">
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onView(center)}
+                        title="View Details"
+                        className="rounded-lg p-2 text-blue-600 transition hover:bg-blue-50"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onEdit(center)}
+                        title="Edit Center"
+                        className="rounded-lg p-2 text-green-600 transition hover:bg-green-50"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onDelete(center)}
+                        title="Delete Center"
+                        className="rounded-lg p-2 text-red-500 transition hover:bg-red-50"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
+        Showing {centers.length} centers on this page
+      </div>
+    </div>
+  );
+}
