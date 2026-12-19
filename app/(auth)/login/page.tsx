@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 
@@ -69,23 +70,29 @@ export default function LoginPage() {
     });
 
     if (error) {
-      setServerError(error.message ?? "Invalid email or password");
+      const msg = error.message ?? "Invalid email or password";
+      setServerError(msg);
+      toast.error(msg);
       return;
     }
 
     const token = await getAuthToken();
     if (!token) {
-      setServerError("Session established, but failed to obtain JWT token");
+      const msg = "Session established, but failed to obtain JWT token";
+      setServerError(msg);
+      toast.error(msg);
       return;
     }
 
     try {
       const res = await apiClient<UserProfileData>("/users/me", { token });
+      toast.success(`Welcome back, ${res.data.name}!`);
       router.push(getDashboardPath(res.data.role));
     } catch (err) {
-      setServerError(
-        err instanceof Error ? err.message : "Failed to load user profile",
-      );
+      const msg =
+        err instanceof Error ? err.message : "Failed to load user profile";
+      setServerError(msg);
+      toast.error(msg);
     }
   };
 

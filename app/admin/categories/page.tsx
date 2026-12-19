@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
   Plus,
   Search,
@@ -17,6 +18,7 @@ import {
   Loader2,
 } from "lucide-react";
 
+import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import {
   Category,
   CategoryPayload,
@@ -54,6 +56,8 @@ export default function AdminCategoriesPage() {
   const [examplesText, setExamplesText] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<Category | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchCategories = useCallback(async () => {
     try {
@@ -162,41 +166,48 @@ export default function AdminCategoriesPage() {
       if (editingCategory) {
         await updateCategory(editingCategory._id, payload);
         setSuccess("Category updated successfully.");
+        toast.success("Category updated successfully.");
       } else {
         await createCategory(payload);
         setSuccess("Category created successfully.");
+        toast.success("Category created successfully.");
       }
 
       setIsDialogOpen(false);
       await fetchCategories();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong.",
-      );
+      const message =
+        err instanceof Error ? err.message : "Something went wrong.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (category: Category) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${category.name}"? If this category is used in existing records, it will be deactivated instead.`,
-    );
-
-    if (!confirmed) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
 
     try {
+      setIsDeleting(true);
       setError("");
       setSuccess("");
 
-      const result = await deleteCategory(category._id);
+      const result = await deleteCategory(deleteTarget._id);
+      const message = result.message || "Category action completed.";
 
-      setSuccess(result.message || "Category action completed.");
+      setSuccess(message);
+      toast.success(message);
+      setDeleteTarget(null);
       await fetchCategories();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to delete category.",
-      );
+      const message =
+        err instanceof Error ? err.message : "Failed to delete category.";
+      setError(message);
+      toast.error(message);
+      setDeleteTarget(null);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -446,7 +457,7 @@ export default function AdminCategoriesPage() {
                         </button>
 
                         <button
-                          onClick={() => handleDelete(category)}
+                          onClick={() => setDeleteTarget(category)}
                           title="Delete or deactivate category"
                           className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                         >
@@ -635,6 +646,21 @@ export default function AdminCategoriesPage() {
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => void handleConfirmDelete()}
+        title="Delete Waste Category"
+        description={
+          deleteTarget
+            ? `Are you sure you want to delete "${deleteTarget.name}"? If this category is used in existing records, it will be deactivated instead.`
+            : ""
+        }
+        confirmLabel="Delete Category"
+        isLoading={isDeleting}
+      />
 
       <style jsx>{`
         .form-input {

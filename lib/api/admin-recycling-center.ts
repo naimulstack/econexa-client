@@ -1,10 +1,5 @@
-
 import { apiClient } from "@/lib/apiClient";
 import { getAuthToken } from "@/lib/auth-client";
-
-// ==========================================
-// TYPES
-// ==========================================
 
 export interface Area {
   _id: string;
@@ -39,7 +34,7 @@ export interface CreateCenterPayload {
   isActive: boolean;
 }
 
-export interface UpdateCenterPayload extends Partial<CreateCenterPayload> {}
+export type UpdateCenterPayload = Partial<CreateCenterPayload>;
 
 export interface CenterQueryParams {
   search?: string;
@@ -63,162 +58,104 @@ export interface CenterListResponse {
   meta: PaginationMeta;
 }
 
-// ==========================================
-// AUTH HEADERS
-// ==========================================
-
-const getHeaders = async () => {
+async function requireToken(): Promise<string> {
   const token = await getAuthToken();
-
-  return {
-    Authorization: `Bearer ${token}`,
-  };
-};
-
-// ==========================================
-// RESPONSE HANDLER
-// ==========================================
-
-const extractData = <T>(response: any): T => {
-  return response?.data?.data ?? response?.data;
-};
-
-// ==========================================
-// GET ALL RECYCLING CENTERS
-// ==========================================
+  if (!token) {
+    throw new Error("Please sign in again to manage recycling centers.");
+  }
+  return token;
+}
 
 export const getAllRecyclingCenters = async (
   params: CenterQueryParams = {},
 ): Promise<CenterListResponse> => {
-  const headers = await getHeaders();
+  const token = await requireToken();
+  const query = new URLSearchParams();
 
-  const response = await apiClient.get("/recycling-centers", {
-    headers,
-    params,
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== "") {
+      query.append(key, String(value));
+    }
   });
 
-  const result = extractData<any>(response);
+  const qs = query.toString();
+  const res = await apiClient<
+    RecyclingCenter[] | { items: RecyclingCenter[]; meta?: PaginationMeta }
+  >(qs ? `/recycling-centers?${qs}` : "/recycling-centers", { token });
 
-  if (Array.isArray(result)) {
+  if (Array.isArray(res.data)) {
     return {
-      items: result,
-      meta: {
+      items: res.data,
+      meta: res.meta ?? {
         page: 1,
-        limit: result.length,
-        total: result.length,
+        limit: res.data.length || 10,
+        total: res.data.length,
         totalPages: 1,
       },
     };
   }
 
   return {
-    items: result?.items ?? [],
-    meta: result?.meta ?? {
-      page: 1,
-      limit: 10,
-      total: 0,
-      totalPages: 0,
-    },
+    items: res.data?.items ?? [],
+    meta: res.data?.meta ??
+      res.meta ?? {
+        page: 1,
+        limit: 10,
+        total: 0,
+        totalPages: 1,
+      },
   };
 };
-
-// ==========================================
-// GET SINGLE RECYCLING CENTER
-// ==========================================
 
 export const getRecyclingCenterById = async (
   id: string,
 ): Promise<RecyclingCenter> => {
-  const headers = await getHeaders();
-
-  const response = await apiClient.get(
-    `/recycling-centers/${id}`,
-    { headers },
-  );
-
-  return extractData<RecyclingCenter>(response);
+  const token = await requireToken();
+  const res = await apiClient<RecyclingCenter>(`/recycling-centers/${id}`, {
+    token,
+  });
+  return res.data;
 };
-
-// ==========================================
-// CREATE RECYCLING CENTER
-// ==========================================
 
 export const createRecyclingCenter = async (
   data: CreateCenterPayload,
 ): Promise<RecyclingCenter> => {
-  const headers = await getHeaders();
-
-  const response = await apiClient.post(
-    "/recycling-centers",
-    data,
-    { headers },
-  );
-
-  return extractData<RecyclingCenter>(response);
+  const token = await requireToken();
+  const res = await apiClient<RecyclingCenter>("/recycling-centers", {
+    method: "POST",
+    token,
+    body: data,
+  });
+  return res.data;
 };
-
-// ==========================================
-// UPDATE RECYCLING CENTER
-// ==========================================
 
 export const updateRecyclingCenter = async (
   id: string,
   data: UpdateCenterPayload,
 ): Promise<RecyclingCenter> => {
-  const headers = await getHeaders();
-
-  const response = await apiClient.patch(
-    `/recycling-centers/${id}`,
-    data,
-    { headers },
-  );
-
-  return extractData<RecyclingCenter>(response);
+  const token = await requireToken();
+  const res = await apiClient<RecyclingCenter>(`/recycling-centers/${id}`, {
+    method: "PATCH",
+    token,
+    body: data,
+  });
+  return res.data;
 };
 
-// ==========================================
-// DELETE RECYCLING CENTER
-// ==========================================
-
-export const deleteRecyclingCenter = async (
-  id: string,
-): Promise<void> => {
-  const headers = await getHeaders();
-
-  await apiClient.delete(
-    `/recycling-centers/${id}`,
-    { headers },
-  );
+export const deleteRecyclingCenter = async (id: string): Promise<void> => {
+  const token = await requireToken();
+  await apiClient<RecyclingCenter>(`/recycling-centers/${id}`, {
+    method: "DELETE",
+    token,
+  });
 };
-
-// ==========================================
-// GET ACTIVE AREAS
-// ==========================================
 
 export const getActiveAreas = async (): Promise<Area[]> => {
-  const headers = await getHeaders();
-
-  const response = await apiClient.get("/areas/active", {
-    headers,
-  });
-
-  const result = extractData<any>(response);
-
-  return Array.isArray(result) ? result : result?.items ?? [];
+  const res = await apiClient<Area[]>("/areas/active");
+  return Array.isArray(res.data) ? res.data : [];
 };
 
-// ==========================================
-// GET ACTIVE CATEGORIES
-// ==========================================
-
 export const getActiveCategories = async (): Promise<Category[]> => {
-  const headers = await getHeaders();
-
-  const response = await apiClient.get("/categories/active", {
-    headers,
-  });
-
-  const result = extractData<any>(response);
-
-  return Array.isArray(result) ? result : result?.items ?? [];
+  const res = await apiClient<Category[]>("/categories/active");
+  return Array.isArray(res.data) ? res.data : [];
 };

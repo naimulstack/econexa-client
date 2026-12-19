@@ -17,11 +17,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-import CenterStats from "@/components/admin/recycling-centers/CenterStats";
-import CenterTable from "@/components/admin/recycling-centers/CenterTable";
-import CenterDialog from "@/components/admin/recycling-centers/CenterDialog";
-import CenterDetailsDialog from "@/components/admin/recycling-centers/CenterDetailsDialog";
-import DeleteCenterDialog from "@/components/admin/recycling-centers/DeleteCenterDialog";
+import CenterStats from "./CenterStats";
+import CenterTable from "./CenterTable";
+import CenterDialog from "./CenterDialog";
+import CenterDetailsDialog from "./CenterDetailsDialog";
+import DeleteCenterDialog from "./DeleteCenterDialog";
 
 import {
   getAllRecyclingCenters,

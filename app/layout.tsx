@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Poppins } from "next/font/google";
+import { Toaster } from "sonner";
 
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -34,7 +35,10 @@ export default function RootLayout({
       className={cn("antialiased", fontMono.variable, "font-sans", poppins.variable)}
     >
       <body className="min-h-screen bg-[#F8FAFC] text-[#1E293B] antialiased">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <Toaster position="top-right" richColors closeButton />
+        </ThemeProvider>
       </body>
     </html>
   );

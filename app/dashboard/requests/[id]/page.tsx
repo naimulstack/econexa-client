@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { toast } from "sonner";
 import {
   AlertCircle,
   ArrowLeft,
@@ -15,6 +16,7 @@ import {
   XCircle,
 } from "lucide-react";
 
+import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { getAuthToken } from "@/lib/auth-client";
 import {
@@ -75,6 +77,7 @@ export default function RequestDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState(false);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -116,13 +119,8 @@ export default function RequestDetailsPage() {
     };
   }, [requestId]);
 
-  const handleCancel = async () => {
+  const handleConfirmCancel = async () => {
     if (!request) return;
-
-    const confirmed = window.confirm(
-      `Cancel pickup request ${request.requestNumber}?`,
-    );
-    if (!confirmed) return;
 
     try {
       setCancelling(true);
@@ -133,13 +131,17 @@ export default function RequestDetailsPage() {
         throw new Error("Please sign in again to cancel this request.");
       }
 
-      await cancelRequest(request._id, token);
+      await cancelRequest(request._id, token, "Cancelled by customer");
       const fresh = await getRequestById(request._id, token);
       setRequest(fresh);
+      setCancelModalOpen(false);
+      toast.success(`Request ${request.requestNumber} cancelled.`);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to cancel this request.",
-      );
+      const message =
+        err instanceof Error ? err.message : "Unable to cancel this request.";
+      setError(message);
+      toast.error(message);
+      setCancelModalOpen(false);
     } finally {
       setCancelling(false);
     }
@@ -415,7 +417,7 @@ export default function RequestDetailsPage() {
 
           <button
             type="button"
-            onClick={() => void handleCancel()}
+            onClick={() => setCancelModalOpen(true)}
             disabled={cancelling}
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
           >
@@ -428,6 +430,16 @@ export default function RequestDetailsPage() {
           </button>
         </div>
       )}
+
+      <ConfirmModal
+        open={cancelModalOpen}
+        onClose={() => setCancelModalOpen(false)}
+        onConfirm={() => void handleConfirmCancel()}
+        title="Cancel Pickup Request"
+        description={`Are you sure you want to cancel pickup request ${request.requestNumber}? This action cannot be undone.`}
+        confirmLabel="Yes, Cancel Request"
+        isLoading={cancelling}
+      />
     </div>
   );
 }

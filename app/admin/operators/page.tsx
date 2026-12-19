@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
   CheckCircle2,
   Copy,
@@ -147,15 +148,17 @@ export default function AdminOperatorsPage() {
 
       setCreatedOperator(operator);
       setSuccess("Operator account created successfully.");
+      toast.success("Operator account created successfully.");
       setForm(initialForm);
       setConfirmPassword("");
       await loadOperators();
     } catch (err) {
-      setError(
+      const message =
         err instanceof Error
           ? err.message
-          : "Failed to create operator account.",
-      );
+          : "Failed to create operator account.";
+      setError(message);
+      toast.error(message);
     } finally {
       setCreating(false);
     }
@@ -169,14 +172,15 @@ export default function AdminOperatorsPage() {
       const updated = await updateOperator(operator._id, {
         isActive: !operator.isActive,
       });
-      setSuccess(
-        `${updated.name} is now ${updated.isActive ? "Active" : "Inactive"}.`,
-      );
+      const message = `${updated.name} is now ${updated.isActive ? "Active" : "Inactive"}.`;
+      setSuccess(message);
+      toast.success(message);
       await loadOperators();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to update operator.",
-      );
+      const message =
+        err instanceof Error ? err.message : "Failed to update operator.";
+      setError(message);
+      toast.error(message);
     } finally {
       setActionId(null);
     }
@@ -189,13 +193,16 @@ export default function AdminOperatorsPage() {
     setSuccess("");
     try {
       const res = await deleteOperator(deleteTarget._id);
-      setSuccess(res.message || "Operator updated.");
+      const message = res.message || "Operator updated.";
+      setSuccess(message);
+      toast.success(message);
       setDeleteTarget(null);
       await loadOperators();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to delete operator.",
-      );
+      const message =
+        err instanceof Error ? err.message : "Failed to delete operator.";
+      setError(message);
+      toast.error(message);
       setDeleteTarget(null);
     } finally {
       setActionId(null);

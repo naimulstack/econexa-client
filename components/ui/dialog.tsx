@@ -66,3 +66,63 @@ export function Modal({
     </div>
   );
 }
+
+interface DialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: React.ReactNode;
+}
+
+export function Dialog({ open, onOpenChange, children }: DialogProps) {
+  return (
+    <Modal open={open} onClose={() => onOpenChange(false)}>
+      {children}
+    </Modal>
+  );
+}
+
+export function DialogContent({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return <div className={cn("space-y-4", className)}>{children}</div>;
+}
+
+export function DialogHeader({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return <div className={cn("space-y-1", className)}>{children}</div>;
+}
+
+export function DialogTitle({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <h2 className={cn("pr-8 text-lg font-semibold text-[#14532D]", className)}>
+      {children}
+    </h2>
+  );
+}
+
+export function DialogDescription({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <p className={cn("text-sm text-[#64748B]", className)}>{children}</p>
+  );
+}

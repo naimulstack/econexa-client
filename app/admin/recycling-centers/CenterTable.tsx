@@ -32,32 +32,45 @@ export default function CenterTable({
   onEdit,
   onDelete,
 }: CenterTableProps) {
-  const getAreaName = (areaId: RecyclingCenter["areaId"]) => {
+  // Get Area Name Safely
+  const getAreaName = (
+    areaId: RecyclingCenter["areaId"] | null | undefined,
+  ) => {
+    if (!areaId) return "Unknown Area";
+
     if (typeof areaId === "string") {
       return "Area details unavailable";
     }
 
-    return areaId?.name ?? "Unknown Area";
+    return areaId.name || "Unknown Area";
   };
 
+  // Get Categories Safely
   const getCategories = (
-    categoryIds: RecyclingCenter["acceptedCategoryIds"],
+    categoryIds?: RecyclingCenter["acceptedCategoryIds"] | null,
   ) => {
-    return categoryIds.map((category) => {
-      if (typeof category === "string") {
-        return {
-          id: category,
-          name: "Category",
-        };
-      }
+    if (!Array.isArray(categoryIds) || categoryIds.length === 0) {
+      return [];
+    }
 
-      return {
-        id: category._id,
-        name: category.name,
-      };
-    });
+    return categoryIds
+      .filter((category) => category !== null && category !== undefined)
+      .map((category, index) => {
+        if (typeof category === "string") {
+          return {
+            id: category || `category-${index}`,
+            name: "Category",
+          };
+        }
+
+        return {
+          id: category._id || `category-${index}`,
+          name: category.name || "Unknown Category",
+        };
+      });
   };
 
+  // Loading State
   if (loading) {
     return (
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -73,7 +86,8 @@ export default function CenterTable({
     );
   }
 
-  if (centers.length === 0) {
+  // Empty State
+  if (!Array.isArray(centers) || centers.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-green-50">
@@ -145,7 +159,7 @@ export default function CenterTable({
                         </p>
 
                         <p className="mt-1 text-xs text-slate-400">
-                          ID: {center._id.slice(-8)}
+                          ID: {center._id?.slice(-8) || "N/A"}
                         </p>
                       </div>
                     </div>
@@ -156,7 +170,7 @@ export default function CenterTable({
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
 
                       <span className="line-clamp-2 text-sm text-slate-600">
-                        {center.address}
+                        {center.address || "Address unavailable"}
                       </span>
                     </div>
                   </td>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import {
   AlertCircle,
   ArrowRight,
@@ -16,6 +17,7 @@ import {
   XCircle,
 } from "lucide-react";
 
+import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { getAuthToken } from "@/lib/auth-client";
 import {
@@ -68,6 +70,8 @@ export default function MyRequestsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [cancelTarget, setCancelTarget] =
+    useState<CollectionRequestRecord | null>(null);
 
   const loadRequests = useCallback(async () => {
     try {
@@ -136,14 +140,11 @@ export default function MyRequestsPage() {
     });
   }, [requests, search, statusFilter]);
 
-  const handleCancel = async (request: CollectionRequestRecord) => {
-    const confirmed = window.confirm(
-      `Cancel pickup request ${request.requestNumber}?`,
-    );
-    if (!confirmed) return;
+  const handleConfirmCancel = async () => {
+    if (!cancelTarget) return;
 
     try {
-      setCancellingId(request._id);
+      setCancellingId(cancelTarget._id);
       setError("");
 
       const token = await getAuthToken();
@@ -151,10 +152,14 @@ export default function MyRequestsPage() {
         throw new Error("Please sign in again to cancel this request.");
       }
 
-      const updated = await cancelRequest(request._id, token);
+      const updated = await cancelRequest(
+        cancelTarget._id,
+        token,
+        "Cancelled by customer",
+      );
       setRequests((previous) =>
         previous.map((item) =>
-          item._id === request._id
+          item._id === cancelTarget._id
             ? {
                 ...item,
                 ...updated,
@@ -163,10 +168,14 @@ export default function MyRequestsPage() {
             : item,
         ),
       );
+      toast.success(`Request ${cancelTarget.requestNumber} cancelled.`);
+      setCancelTarget(null);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to cancel this request.",
-      );
+      const message =
+        err instanceof Error ? err.message : "Unable to cancel this request.";
+      setError(message);
+      toast.error(message);
+      setCancelTarget(null);
     } finally {
       setCancellingId(null);
     }
@@ -406,7 +415,7 @@ export default function MyRequestsPage() {
                   {canCancel ? (
                     <button
                       type="button"
-                      onClick={() => void handleCancel(request)}
+                      onClick={() => setCancelTarget(request)}
                       disabled={cancellingId === request._id}
                       className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
                     >
@@ -435,6 +444,20 @@ export default function MyRequestsPage() {
           {meta.total === 1 ? "" : "s"}
         </p>
       )}
+
+      <ConfirmModal
+        open={Boolean(cancelTarget)}
+        onClose={() => setCancelTarget(null)}
+        onConfirm={() => void handleConfirmCancel()}
+        title="Cancel Pickup Request"
+        description={
+          cancelTarget
+            ? `Are you sure you want to cancel pickup request ${cancelTarget.requestNumber}? This action cannot be undone.`
+            : ""
+        }
+        confirmLabel="Yes, Cancel Request"
+        isLoading={Boolean(cancelTarget && cancellingId === cancelTarget._id)}
+      />
     </div>
   );
 }

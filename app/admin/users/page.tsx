@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import {
   CheckCircle2,
   ChevronLeft,
@@ -130,11 +131,13 @@ export default function AdminUsersPage() {
       setFeedback(
         `Updated ${updated.name}'s role to ${updated.role}.`,
       );
+      toast.success(`Updated ${updated.name}'s role to ${updated.role}.`);
       setPendingChange(null);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to update user role",
-      );
+      const message =
+        err instanceof Error ? err.message : "Failed to update user role";
+      setError(message);
+      toast.error(message);
       setPendingChange(null);
     } finally {
       setUpdating(false);

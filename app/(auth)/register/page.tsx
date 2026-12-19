@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 
@@ -49,10 +50,13 @@ export default function RegisterPage() {
     } as Parameters<typeof authClient.signUp.email>[0] & { phone: string });
 
     if (error) {
-      setServerError(error.message ?? "Registration failed");
+      const msg = error.message ?? "Registration failed";
+      setServerError(msg);
+      toast.error(msg);
       return;
     }
 
+    toast.success("Account created successfully! Welcome to EcoNexa.");
     router.push("/dashboard");
   };
 

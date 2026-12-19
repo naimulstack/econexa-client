@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import { toast as sonnerToast } from "sonner";
 import {
   CheckCircle2,
   ChevronLeft,
@@ -66,6 +67,11 @@ export default function AdminAreasPage() {
 
   const showToast = useCallback(
     (message: string, type: "success" | "error" = "success") => {
+      if (type === "error") {
+        sonnerToast.error(message);
+      } else {
+        sonnerToast.success(message);
+      }
       setToast({ message, type });
       setTimeout(() => {
         setToast((prev) => (prev?.message === message ? null : prev));
