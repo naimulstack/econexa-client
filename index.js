@@ -27,9 +27,7 @@ let messagesCollection;
 let telegramMessagesCollection;
 
 export async function connectToMongoDB() {
-  if (connectionPromise) {
-    return connectionPromise;
-  }
+  if (connectionPromise) return connectionPromise;
 
   if (!process.env.MONGODB_URI) {
     throw new Error("MONGODB_URI is not configured");
@@ -82,41 +80,87 @@ const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 const TELEGRAM_WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET;
 
-// Send message to Telegram
-async function sendTelegramMessage(chatId, text, options = {}) {
+// ==========================================
+// TELEGRAM API HELPER
+// ==========================================
+
+async function telegramAPI(method, body) {
   if (!TELEGRAM_BOT_TOKEN) {
-    throw new Error("Telegram Bot Token is not configured");
+    throw new Error("TELEGRAM_BOT_TOKEN is not configured");
   }
 
   const response = await fetch(
-    `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
+    `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`,
     {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text,
-        ...options,
-      }),
+      body: JSON.stringify(body),
     }
   );
 
   const data = await response.json();
 
   if (!response.ok || !data.ok) {
-    throw new Error(data.description || "Telegram message failed");
+    throw new Error(data.description || `Telegram ${method} failed`);
   }
 
   return data.result;
 }
 
-// Notify admin about visitor message
+async function sendTelegramMessage(chatId, text, options = {}) {
+  return telegramAPI("sendMessage", {
+    chat_id: chatId,
+    text,
+    ...options,
+  });
+}
+
+async function answerTelegramCallback(callbackId, text, showAlert = false) {
+  try {
+    await telegramAPI("answerCallbackQuery", {
+      callback_query_id: callbackId,
+      text,
+      show_alert: showAlert,
+    });
+  } catch (error) {
+    console.error("Callback answer error:", error.message);
+  }
+}
+
+// ==========================================
+// TYPING HELPER
+// ==========================================
+
+async function stopAdminTyping(conversationId) {
+  const result = await conversationsCollection.updateOne(
+    { _id: conversationId },
+    {
+      $set: {
+        adminTypingUntil: null,
+        updatedAt: new Date(),
+      },
+    }
+  );
+
+  console.log("Admin typing stopped:", {
+    conversationId: conversationId.toString(),
+    matched: result.matchedCount,
+    modified: result.modifiedCount,
+  });
+
+  return result;
+}
+
+// ==========================================
+// TELEGRAM NOTIFICATION
+// ==========================================
+
 async function notifyTelegram(conversation, message) {
   if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
     console.warn("Telegram notification is not configured");
-    return;
+    return false;
   }
 
   try {
@@ -125,28 +169,72 @@ async function notifyTelegram(conversation, message) {
       "",
       `👤 Visitor: ${conversation.visitorName}`,
       `🆔 Conversation ID: ${conversation._id}`,
+      `💬 Message ID: ${message._id}`,
       "",
       "💬 Message:",
-      message,
+      message.text,
       "",
-      "↩️ Reply directly to this Telegram message to answer the visitor.",
+      "↩️ Reply directly to this notification.",
     ].join("\n");
 
     const telegramMessage = await sendTelegramMessage(
       TELEGRAM_CHAT_ID,
-      text
+      text,
+      {
+        reply_markup: {
+          inline_keyboard: [
+            [
+              {
+                text: "👁 Mark as Seen",
+                callback_data: `seen:${message._id}`,
+              },
+              {
+                text: "⌨️ /typing",
+                callback_data: `typing:${conversation._id}`,
+              },
+            ],
+          ],
+        },
+      }
     );
 
-    // Save Telegram message ID with conversation ID
+    if (!telegramMessage?.message_id) {
+      console.error("Telegram notification returned no message ID");
+      return false;
+    }
+
+    // Save Telegram notification mapping.
+
     await telegramMessagesCollection.insertOne({
       telegramMessageId: telegramMessage.message_id,
       telegramChatId: String(telegramMessage.chat.id),
       conversationId: conversation._id,
+      websiteMessageId: message._id,
       createdAt: new Date(),
     });
+
+    // Mark website message as delivered.
+
+    await messagesCollection.updateOne(
+      {
+        _id: message._id,
+        conversationId: conversation._id,
+        sender: "visitor",
+      },
+      {
+        $set: {
+          status: "delivered",
+          deliveredAt: new Date(),
+        },
+      }
+    );
+
+    console.log("Telegram notification sent:", message._id.toString());
+
+    return true;
   } catch (error) {
-    // Do not fail the website message if Telegram is unavailable
     console.error("Telegram Notification Error:", error.message);
+    return false;
   }
 }
 
@@ -419,7 +507,8 @@ app.get("/faqs", async (req, res) => {
 // LIVE CHAT API
 // ==========================================
 
-// 1. Create New Conversation
+// 1. CREATE CONVERSATION
+
 app.post("/live-chat/conversations", async (req, res) => {
   try {
     const { visitorId, visitorName, message } = req.body;
@@ -455,6 +544,7 @@ app.post("/live-chat/conversations", async (req, res) => {
           ? visitorName.trim().slice(0, 100)
           : "Website Visitor",
       status: "open",
+      adminTypingUntil: null,
       createdAt: now,
       updatedAt: now,
       lastMessageAt: now,
@@ -472,13 +562,19 @@ app.post("/live-chat/conversations", async (req, res) => {
       conversationId: result.insertedId,
       sender: "visitor",
       text: message.trim(),
+      status: "sent",
       createdAt: now,
     };
 
-    await messagesCollection.insertOne(newMessage);
+    const messageResult = await messagesCollection.insertOne(newMessage);
 
-    // Send notification to Telegram
-    await notifyTelegram(savedConversation, message.trim());
+    newMessage._id = messageResult.insertedId;
+
+    await notifyTelegram(savedConversation, newMessage);
+
+    const finalMessage = await messagesCollection.findOne({
+      _id: messageResult.insertedId,
+    });
 
     res.status(201).json({
       success: true,
@@ -487,7 +583,7 @@ app.post("/live-chat/conversations", async (req, res) => {
         conversationId: result.insertedId,
         visitorId,
         conversation: savedConversation,
-        firstMessage: newMessage,
+        firstMessage: finalMessage,
       },
     });
   } catch (error) {
@@ -500,7 +596,8 @@ app.post("/live-chat/conversations", async (req, res) => {
   }
 });
 
-// 2. Visitor Sends Message
+// 2. VISITOR SENDS MESSAGE
+
 app.post("/live-chat/conversations/:id/messages", async (req, res) => {
   try {
     const { id } = req.params;
@@ -513,10 +610,7 @@ app.post("/live-chat/conversations/:id/messages", async (req, res) => {
       });
     }
 
-    if (
-      typeof visitorId !== "string" ||
-      !visitorId.trim()
-    ) {
+    if (typeof visitorId !== "string" || !visitorId.trim()) {
       return res.status(400).json({
         success: false,
         message: "Visitor ID is required",
@@ -561,10 +655,13 @@ app.post("/live-chat/conversations/:id/messages", async (req, res) => {
       conversationId,
       sender: "visitor",
       text: message.trim(),
+      status: "sent",
       createdAt: now,
     };
 
-    await messagesCollection.insertOne(newMessage);
+    const result = await messagesCollection.insertOne(newMessage);
+
+    newMessage._id = result.insertedId;
 
     await conversationsCollection.updateOne(
       { _id: conversationId },
@@ -573,17 +670,21 @@ app.post("/live-chat/conversations/:id/messages", async (req, res) => {
           updatedAt: now,
           lastMessageAt: now,
           lastMessage: message.trim(),
+          adminTypingUntil: null,
         },
       }
     );
 
-    // Notify Telegram
-    await notifyTelegram(conversation, message.trim());
+    await notifyTelegram(conversation, newMessage);
+
+    const finalMessage = await messagesCollection.findOne({
+      _id: result.insertedId,
+    });
 
     res.status(201).json({
       success: true,
       message: "Message sent successfully",
-      data: newMessage,
+      data: finalMessage,
     });
   } catch (error) {
     console.error("Visitor Message Error:", error.message);
@@ -595,7 +696,8 @@ app.post("/live-chat/conversations/:id/messages", async (req, res) => {
   }
 });
 
-// 3. Visitor Gets Own Messages
+// 3. VISITOR GETS MESSAGES + TYPING STATUS
+
 app.get("/live-chat/conversations/:id/messages", async (req, res) => {
   try {
     const { id } = req.params;
@@ -634,10 +736,16 @@ app.get("/live-chat/conversations/:id/messages", async (req, res) => {
       .sort({ createdAt: 1 })
       .toArray();
 
+    const adminTyping =
+      conversation.adminTypingUntil &&
+      new Date(conversation.adminTypingUntil).getTime() > Date.now();
+
     res.status(200).json({
       success: true,
       count: messages.length,
       data: messages,
+      adminTyping: Boolean(adminTyping),
+      adminTypingUntil: conversation.adminTypingUntil || null,
     });
   } catch (error) {
     console.error("Visitor Messages Error:", error.message);
@@ -649,7 +757,8 @@ app.get("/live-chat/conversations/:id/messages", async (req, res) => {
   }
 });
 
-// 4. Admin Gets All Conversations
+// 4. ADMIN GETS CONVERSATIONS
+
 app.get(
   "/live-chat/admin/conversations",
   verifyAdmin,
@@ -677,7 +786,8 @@ app.get(
   }
 );
 
-// 5. Admin Gets Conversation Messages
+// 5. ADMIN GETS CONVERSATION MESSAGES
+
 app.get(
   "/live-chat/admin/conversations/:id/messages",
   verifyAdmin,
@@ -726,7 +836,8 @@ app.get(
   }
 );
 
-// 6. Admin Sends Reply
+// 6. ADMIN SENDS REPLY FROM WEBSITE
+
 app.post(
   "/live-chat/admin/conversations/:id/messages",
   verifyAdmin,
@@ -766,6 +877,13 @@ app.post(
         });
       }
 
+      if (conversation.status === "closed") {
+        return res.status(403).json({
+          success: false,
+          message: "This conversation is closed",
+        });
+      }
+
       const now = new Date();
 
       const newMessage = {
@@ -775,7 +893,11 @@ app.post(
         createdAt: now,
       };
 
-      await messagesCollection.insertOne(newMessage);
+      const result = await messagesCollection.insertOne(newMessage);
+
+      newMessage._id = result.insertedId;
+
+      // Immediately stop typing.
 
       await conversationsCollection.updateOne(
         { _id: conversationId },
@@ -784,6 +906,7 @@ app.post(
             updatedAt: now,
             lastMessageAt: now,
             lastMessage: message.trim(),
+            adminTypingUntil: null,
           },
         }
       );
@@ -792,6 +915,7 @@ app.post(
         success: true,
         message: "Reply sent successfully",
         data: newMessage,
+        adminTyping: false,
       });
     } catch (error) {
       console.error("Admin Reply Error:", error.message);
@@ -808,11 +932,12 @@ app.post(
 // TELEGRAM WEBHOOK
 // ==========================================
 
-// Telegram sends updates to this endpoint.
-// You must set the webhook after deploying your backend.
 app.post("/telegram/webhook", async (req, res) => {
   try {
-    // Verify Telegram webhook secret
+    // --------------------------------------
+    // WEBHOOK SECURITY
+    // --------------------------------------
+
     const incomingSecret =
       req.headers["x-telegram-bot-api-secret-token"];
 
@@ -820,18 +945,254 @@ app.post("/telegram/webhook", async (req, res) => {
       !TELEGRAM_WEBHOOK_SECRET ||
       incomingSecret !== TELEGRAM_WEBHOOK_SECRET
     ) {
+      console.error("Telegram webhook: Invalid secret");
       return res.sendStatus(401);
     }
 
+    if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+      console.error("Telegram configuration is missing");
+      return res.sendStatus(500);
+    }
+
     const update = req.body;
+
+    console.log("Telegram update received:", update.update_id);
+
+    // ======================================
+    // 1. INLINE BUTTON CALLBACKS
+    // ======================================
+
+    if (update.callback_query) {
+      const callback = update.callback_query;
+
+      const chatId = String(callback.message?.chat?.id || "");
+      const callbackData = callback.data || "";
+      const telegramMessageId = callback.message?.message_id;
+
+      console.log("Telegram callback:", callbackData);
+
+      if (chatId !== String(TELEGRAM_CHAT_ID)) {
+        await answerTelegramCallback(
+          callback.id,
+          "Unauthorized action",
+          true
+        );
+
+        return res.sendStatus(200);
+      }
+
+      const [action, id] = callbackData.split(":");
+
+      if (!["seen", "typing"].includes(action) || !ObjectId.isValid(id)) {
+        await answerTelegramCallback(
+          callback.id,
+          "Invalid action",
+          true
+        );
+
+        return res.sendStatus(200);
+      }
+
+      // Find the exact Telegram notification.
+
+      const telegramRecord = await telegramMessagesCollection.findOne({
+        telegramMessageId,
+        telegramChatId: chatId,
+      });
+
+      if (!telegramRecord) {
+        await answerTelegramCallback(
+          callback.id,
+          "Notification not found",
+          true
+        );
+
+        console.error(
+          "Telegram mapping not found:",
+          telegramMessageId
+        );
+
+        return res.sendStatus(200);
+      }
+
+      // --------------------------------------
+      // 1A. TYPING BUTTON
+      // --------------------------------------
+
+      if (action === "typing") {
+        const requestedConversationId = new ObjectId(id);
+
+        if (
+          !requestedConversationId.equals(
+            telegramRecord.conversationId
+          )
+        ) {
+          await answerTelegramCallback(
+            callback.id,
+            "Conversation mismatch",
+            true
+          );
+
+          return res.sendStatus(200);
+        }
+
+        const result = await conversationsCollection.updateOne(
+          {
+            _id: telegramRecord.conversationId,
+            status: { $ne: "closed" },
+          },
+          {
+            $set: {
+              adminTypingUntil: new Date(Date.now() + 30000),
+              updatedAt: new Date(),
+            },
+          }
+        );
+
+        if (result.matchedCount === 0) {
+          await answerTelegramCallback(
+            callback.id,
+            "Conversation not found or closed",
+            true
+          );
+
+          return res.sendStatus(200);
+        }
+
+        await answerTelegramCallback(
+          callback.id,
+          "Typing enabled for 30 seconds!"
+        );
+
+        // Remove only the Typing button.
+        // Keep Mark as Seen.
+
+        try {
+          await telegramAPI("editMessageReplyMarkup", {
+            chat_id: chatId,
+            message_id: telegramMessageId,
+            reply_markup: {
+              inline_keyboard: [
+                [
+                  {
+                    text: "👁 Mark as Seen",
+                    callback_data: `seen:${telegramRecord.websiteMessageId}`,
+                  },
+                ],
+              ],
+            },
+          });
+        } catch (error) {
+          console.error("Typing keyboard update error:", error.message);
+        }
+
+        console.log(
+          "Admin typing enabled:",
+          telegramRecord.conversationId.toString()
+        );
+
+        return res.sendStatus(200);
+      }
+
+      // --------------------------------------
+      // 1B. MARK AS SEEN BUTTON
+      // --------------------------------------
+
+      if (action === "seen") {
+        const websiteMessageId = new ObjectId(id);
+
+        if (
+          !websiteMessageId.equals(telegramRecord.websiteMessageId)
+        ) {
+          await answerTelegramCallback(
+            callback.id,
+            "Message mismatch",
+            true
+          );
+
+          return res.sendStatus(200);
+        }
+
+        const visitorMessage = await messagesCollection.findOne({
+          _id: websiteMessageId,
+          conversationId: telegramRecord.conversationId,
+          sender: "visitor",
+        });
+
+        if (!visitorMessage) {
+          await answerTelegramCallback(
+            callback.id,
+            "Message not found",
+            true
+          );
+
+          return res.sendStatus(200);
+        }
+
+        // Avoid treating an already-seen message as missing.
+
+        if (visitorMessage.status !== "seen") {
+          await messagesCollection.updateOne(
+            {
+              _id: websiteMessageId,
+              conversationId: telegramRecord.conversationId,
+              sender: "visitor",
+            },
+            {
+              $set: {
+                status: "seen",
+                seenAt: new Date(),
+              },
+            }
+          );
+        }
+
+        await answerTelegramCallback(
+          callback.id,
+          "Message marked as seen!"
+        );
+
+        // Remove only Mark as Seen.
+        // Keep Typing button.
+
+        try {
+          await telegramAPI("editMessageReplyMarkup", {
+            chat_id: chatId,
+            message_id: telegramMessageId,
+            reply_markup: {
+              inline_keyboard: [
+                [
+                  {
+                    text: "⌨️ /typing",
+                    callback_data: `typing:${telegramRecord.conversationId}`,
+                  },
+                ],
+              ],
+            },
+          });
+        } catch (error) {
+          console.error("Seen keyboard update error:", error.message);
+        }
+
+        console.log(
+          "Message marked as seen:",
+          websiteMessageId.toString()
+        );
+
+        return res.sendStatus(200);
+      }
+    }
+
+    // ======================================
+    // 2. NORMAL TELEGRAM MESSAGE
+    // ======================================
+
     const telegramMessage = update.message;
 
-    // Ignore updates that are not normal messages
     if (!telegramMessage) {
       return res.sendStatus(200);
     }
 
-    // Only accept messages from your own Telegram account
     if (
       String(telegramMessage.chat?.id) !== String(TELEGRAM_CHAT_ID)
     ) {
@@ -844,25 +1205,22 @@ app.post("/telegram/webhook", async (req, res) => {
       return res.sendStatus(200);
     }
 
-    // Ignore commands such as /start
-    if (text.startsWith("/")) {
-      return res.sendStatus(200);
-    }
-
-    // Admin must reply directly to a visitor notification
     const repliedMessageId =
       telegramMessage.reply_to_message?.message_id;
+
+    // Admin must reply to the original notification.
 
     if (!repliedMessageId) {
       await sendTelegramMessage(
         TELEGRAM_CHAT_ID,
-        "⚠️ Please use Telegram's Reply option on a visitor notification to send your answer."
+        "⚠️ Please REPLY to the original website notification."
       );
 
       return res.sendStatus(200);
     }
 
-    // Find the conversation linked to the Telegram notification
+    // Find original notification mapping.
+
     const telegramRecord = await telegramMessagesCollection.findOne({
       telegramMessageId: repliedMessageId,
       telegramChatId: String(telegramMessage.chat.id),
@@ -871,7 +1229,12 @@ app.post("/telegram/webhook", async (req, res) => {
     if (!telegramRecord) {
       await sendTelegramMessage(
         TELEGRAM_CHAT_ID,
-        "⚠️ Conversation not found. Please reply to the original visitor notification."
+        "⚠️ Notification mapping not found. Please reply to the original website notification."
+      );
+
+      console.error(
+        "Telegram notification mapping not found:",
+        repliedMessageId
       );
 
       return res.sendStatus(200);
@@ -895,16 +1258,84 @@ app.post("/telegram/webhook", async (req, res) => {
     if (conversation.status === "closed") {
       await sendTelegramMessage(
         TELEGRAM_CHAT_ID,
-        "⚠️ This conversation is closed. Your reply was not delivered."
+        "⚠️ This conversation is closed."
       );
 
       return res.sendStatus(200);
     }
 
+    // ======================================
+    // 3. OPTIONAL TYPING COMMANDS
+    // ======================================
+
+    const command = text
+      .split(/\s+/)[0]
+      .split("@")[0]
+      .toLowerCase();
+
+    if (command === "/typing") {
+      const result = await conversationsCollection.updateOne(
+        {
+          _id: conversationId,
+          status: { $ne: "closed" },
+        },
+        {
+          $set: {
+            adminTypingUntil: new Date(Date.now() + 30000),
+            updatedAt: new Date(),
+          },
+        }
+      );
+
+      if (result.matchedCount === 0) {
+        await sendTelegramMessage(
+          TELEGRAM_CHAT_ID,
+          "⚠️ Conversation not found or closed."
+        );
+
+        return res.sendStatus(200);
+      }
+
+      await sendTelegramMessage(
+        TELEGRAM_CHAT_ID,
+        "⌨️ Typing indicator enabled for 30 seconds."
+      );
+
+      return res.sendStatus(200);
+    }
+
+    if (command === "/stoptyping") {
+      await stopAdminTyping(conversationId);
+
+      await sendTelegramMessage(
+        TELEGRAM_CHAT_ID,
+        "✅ Typing indicator stopped."
+      );
+
+      return res.sendStatus(200);
+    }
+
+    // ======================================
+    // 4. UNKNOWN COMMAND
+    // ======================================
+
+    if (text.startsWith("/")) {
+      await sendTelegramMessage(
+        TELEGRAM_CHAT_ID,
+        "⚠️ Unknown command."
+      );
+
+      return res.sendStatus(200);
+    }
+
+    // ======================================
+    // 5. NORMAL ADMIN REPLY
+    // ======================================
+
     if (text.length > 3000) {
       await sendTelegramMessage(
         TELEGRAM_CHAT_ID,
-        "⚠️ Your reply is too long. Please keep it under 3000 characters."
+        "⚠️ Your reply is too long. Maximum 3000 characters."
       );
 
       return res.sendStatus(200);
@@ -912,20 +1343,16 @@ app.post("/telegram/webhook", async (req, res) => {
 
     const now = new Date();
 
-    // Save admin reply in MongoDB
-    const newMessage = {
-      conversationId,
-      sender: "admin",
-      text,
-      createdAt: now,
-    };
+    // First stop typing and update conversation.
 
-    await messagesCollection.insertOne(newMessage);
-
-    await conversationsCollection.updateOne(
-      { _id: conversationId },
+    const typingResult = await conversationsCollection.updateOne(
+      {
+        _id: conversationId,
+        status: { $ne: "closed" },
+      },
       {
         $set: {
+          adminTypingUntil: null,
           updatedAt: now,
           lastMessageAt: now,
           lastMessage: text,
@@ -933,15 +1360,43 @@ app.post("/telegram/webhook", async (req, res) => {
       }
     );
 
-    // Confirm successful delivery
+    if (typingResult.matchedCount === 0) {
+      await sendTelegramMessage(
+        TELEGRAM_CHAT_ID,
+        "⚠️ Conversation not found or closed."
+      );
+
+      return res.sendStatus(200);
+    }
+
+    // Then save the admin reply.
+
+    const newMessage = {
+      conversationId,
+      sender: "admin",
+      text,
+      createdAt: now,
+    };
+
+    const result = await messagesCollection.insertOne(newMessage);
+
+    newMessage._id = result.insertedId;
+
+    console.log("Admin reply saved:", {
+      conversationId: conversationId.toString(),
+      messageId: result.insertedId.toString(),
+      typingStopped: true,
+    });
+
     await sendTelegramMessage(
       TELEGRAM_CHAT_ID,
-      `✅ Reply delivered to ${conversation.visitorName}.\n\n💬 ${text}`
+      `✅ Reply delivered to ${conversation.visitorName}.`
     );
 
     return res.sendStatus(200);
+
   } catch (error) {
-    console.error("Telegram Webhook Error:", error.message);
+    console.error("Telegram Webhook Error:", error);
 
     return res.sendStatus(500);
   }
