@@ -1,3 +1,4 @@
+
 import { apiClient } from "@/lib/apiClient";
 import { getAuthToken } from "@/lib/auth-client";
 
@@ -20,40 +21,69 @@ export interface AdminRequestItem {
 export interface AdminRequest {
   _id: string;
   requestNumber: string;
+
   customerId: {
     _id: string;
     name: string;
     email: string;
     phone?: string;
-  };
+  } | null;
+
   operatorId?: {
     _id: string;
     name: string;
     email: string;
   } | null;
+
   areaId: {
     _id: string;
     name: string;
-  };
+  } | null;
+
   items: AdminRequestItem[];
+
   pickupAddress: string;
   preferredDate: string;
   preferredTimeSlot: string;
+
   instructions?: string;
+
   estimatedFee: number;
   finalFee: number;
+
   status: string;
   paymentStatus: string;
+
   rejectionReason?: string;
+
   createdAt: string;
   updatedAt: string;
 }
 
+// ==========================================
+// PAGINATION RESPONSE
+// ==========================================
+
+export interface AdminRequestResponse {
+  requests: AdminRequest[];
+
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
+// ==========================================
+// FILTERS
+// ==========================================
+
 export interface RequestFilters {
   page?: number;
   limit?: number;
-  search?: string;
   status?: string;
+  search?: string;
   paymentStatus?: string;
   sort?: string;
 }
@@ -78,8 +108,9 @@ async function getAuthTokenOrThrow(): Promise<string> {
 
 export const getAllRequests = async (
   filters: RequestFilters = {},
-): Promise<AdminRequest[]> => {
+): Promise<AdminRequestResponse> => {
   const token = await getAuthTokenOrThrow();
+
   const params = new URLSearchParams();
 
   Object.entries(filters).forEach(([key, value]) => {
@@ -89,21 +120,29 @@ export const getAllRequests = async (
   });
 
   const query = params.toString();
-  const res = await apiClient<AdminRequest[]>(
-    query ? `/requests?${query}` : "/requests",
+
+  const res = await apiClient<AdminRequestResponse>(
+    query ? `/admin/requests?${query}` : "/admin/requests",
     { token },
   );
 
-  return Array.isArray(res.data) ? res.data : [];
+  return res.data;
 };
 
 // ==========================================
 // GET SINGLE REQUEST
 // ==========================================
 
-export const getRequestById = async (id: string): Promise<AdminRequest> => {
+export const getRequestById = async (
+  id: string,
+): Promise<AdminRequest> => {
   const token = await getAuthTokenOrThrow();
-  const res = await apiClient<AdminRequest>(`/requests/${id}`, { token });
+
+  const res = await apiClient<AdminRequest>(
+    `/admin/requests/${id}`,
+    { token },
+  );
+
   return res.data;
 };
 
@@ -111,12 +150,19 @@ export const getRequestById = async (id: string): Promise<AdminRequest> => {
 // APPROVE REQUEST
 // ==========================================
 
-export const approveRequest = async (id: string): Promise<AdminRequest> => {
+export const approveRequest = async (
+  id: string,
+): Promise<AdminRequest> => {
   const token = await getAuthTokenOrThrow();
-  const res = await apiClient<AdminRequest>(`/requests/${id}/approve`, {
-    method: "PATCH",
-    token,
-  });
+
+  const res = await apiClient<AdminRequest>(
+    `/admin/requests/${id}/approve`,
+    {
+      method: "PATCH",
+      token,
+    },
+  );
+
   return res.data;
 };
 
@@ -129,16 +175,21 @@ export const rejectRequest = async (
   rejectionReason: string,
 ): Promise<AdminRequest> => {
   const token = await getAuthTokenOrThrow();
-  const res = await apiClient<AdminRequest>(`/requests/${id}/reject`, {
-    method: "PATCH",
-    token,
-    body: { rejectionReason },
-  });
+
+  const res = await apiClient<AdminRequest>(
+    `/admin/requests/${id}/reject`,
+    {
+      method: "PATCH",
+      token,
+      body: { rejectionReason },
+    },
+  );
+
   return res.data;
 };
 
 // ==========================================
-// REASSIGN OPERATOR
+// ASSIGN OPERATOR
 // ==========================================
 
 export const assignOperator = async (
@@ -146,10 +197,15 @@ export const assignOperator = async (
   operatorId: string,
 ): Promise<AdminRequest> => {
   const token = await getAuthTokenOrThrow();
-  const res = await apiClient<AdminRequest>(`/requests/${id}/reassign`, {
-    method: "PATCH",
-    token,
-    body: { operatorId },
-  });
+
+  const res = await apiClient<AdminRequest>(
+    `/admin/requests/${id}/assign`,
+    {
+      method: "PATCH",
+      token,
+      body: { operatorId },
+    },
+  );
+
   return res.data;
 };
