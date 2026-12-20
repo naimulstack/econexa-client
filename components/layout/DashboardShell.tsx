@@ -52,9 +52,10 @@ const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { label: "Overview", href: "/operator/dashboard", icon: LayoutDashboard },
     {
       label: "Assigned Requests",
-      href: "/operator/requests",
+      href: "/operator/assigned-requests",
       icon: ClipboardList,
     },
+    { label: "Collections", href: "/operator/collections", icon: Layers },
     { label: "Recycling", href: "/operator/recycling", icon: Recycle },
   ],
   ADMIN: [
