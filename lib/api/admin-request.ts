@@ -1,6 +1,6 @@
-
 import { apiClient } from "@/lib/apiClient";
 import { getAuthToken } from "@/lib/auth-client";
+import { notifyNotificationsRefresh } from "@/lib/api/notifications";
 
 // ==========================================
 // TYPES
@@ -18,6 +18,42 @@ export interface AdminRequestItem {
   processingStatus: string;
 }
 
+export interface AdminRequestOperator {
+  _id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  assignedAreaId?: {
+    _id: string;
+    name: string;
+    city?: string;
+  } | null;
+  pendingWorkload?: number;
+}
+
+export interface AdminRequestStatusLog {
+  status: string;
+  changedBy:
+    | string
+    | { _id: string; name?: string; email?: string; role?: string };
+  role: string;
+  note?: string;
+  timestamp: string;
+}
+
+export interface AdminRequestAssignmentLog {
+  operatorId:
+    | string
+    | { _id: string; name?: string; email?: string; phone?: string };
+  assignedBy?:
+    | string
+    | { _id: string; name?: string; email?: string; role?: string }
+    | null;
+  method: "AUTO" | "MANUAL";
+  note?: string;
+  assignedAt: string;
+}
+
 export interface AdminRequest {
   _id: string;
   requestNumber: string;
@@ -29,15 +65,12 @@ export interface AdminRequest {
     phone?: string;
   } | null;
 
-  operatorId?: {
-    _id: string;
-    name: string;
-    email: string;
-  } | null;
+  operatorId?: AdminRequestOperator | null;
 
   areaId: {
     _id: string;
     name: string;
+    city?: string;
   } | null;
 
   items: AdminRequestItem[];
@@ -56,6 +89,9 @@ export interface AdminRequest {
 
   rejectionReason?: string;
 
+  statusHistory?: AdminRequestStatusLog[];
+  assignmentHistory?: AdminRequestAssignmentLog[];
+
   createdAt: string;
   updatedAt: string;
 }
@@ -63,6 +99,12 @@ export interface AdminRequest {
 // ==========================================
 // PAGINATION RESPONSE
 // ==========================================
+
+export interface AdminRequestStats {
+  total: number;
+  unassigned: number;
+  assigned: number;
+}
 
 export interface AdminRequestResponse {
   requests: AdminRequest[];
@@ -73,6 +115,8 @@ export interface AdminRequestResponse {
     limit: number;
     totalPages: number;
   };
+
+  stats?: AdminRequestStats;
 }
 
 // ==========================================
@@ -85,7 +129,10 @@ export interface RequestFilters {
   status?: string;
   search?: string;
   paymentStatus?: string;
-  sort?: string;
+  assignment?: "all" | "assigned" | "unassigned";
+  operatorId?: string;
+  areaId?: string;
+  sort?: "newest" | "oldest" | "preferredDate";
 }
 
 // ==========================================
@@ -114,7 +161,7 @@ export const getAllRequests = async (
   const params = new URLSearchParams();
 
   Object.entries(filters).forEach(([key, value]) => {
-    if (value !== undefined && value !== "") {
+    if (value !== undefined && value !== "" && value !== "all") {
       params.append(key, String(value));
     }
   });
@@ -162,7 +209,7 @@ export const approveRequest = async (
       token,
     },
   );
-
+  notifyNotificationsRefresh();
   return res.data;
 };
 
@@ -184,12 +231,12 @@ export const rejectRequest = async (
       body: { rejectionReason },
     },
   );
-
+  notifyNotificationsRefresh();
   return res.data;
 };
 
 // ==========================================
-// ASSIGN OPERATOR
+// ASSIGN / REASSIGN OPERATOR
 // ==========================================
 
 export const assignOperator = async (
@@ -206,6 +253,28 @@ export const assignOperator = async (
       body: { operatorId },
     },
   );
+  notifyNotificationsRefresh();
+  return res.data;
+};
 
+// ==========================================
+// CONFIRM PAYMENT
+// ==========================================
+
+export const verifyPayment = async (
+  id: string,
+  paymentMethod?: string,
+): Promise<AdminRequest> => {
+  const token = await getAuthTokenOrThrow();
+
+  const res = await apiClient<AdminRequest>(
+    `/admin/requests/${id}/verify-payment`,
+    {
+      method: "PATCH",
+      token,
+      body: paymentMethod ? { paymentMethod } : {},
+    },
+  );
+  notifyNotificationsRefresh();
   return res.data;
 };

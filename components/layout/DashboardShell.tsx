@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Bell,
   Building2,
   ClipboardList,
   CreditCard,
@@ -23,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { BrandLogo } from "@/components/shared/BrandLogo";
+import { NotificationBell } from "@/components/shared/NotificationBell";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 import { Badge } from "@/components/ui/badge";
@@ -56,7 +56,9 @@ const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
       icon: ClipboardList,
     },
     { label: "Collections", href: "/operator/collections", icon: Layers },
-    { label: "Recycling", href: "/operator/recycling", icon: Recycle },
+    { label: "Recycling Centers", href: "/operator/recycling-centers", icon: Recycle },
+    { label: "History", href: "/operator/history", icon: Recycle },
+    { label: "Profile", href: "/operator/profile", icon: User },
   ],
   ADMIN: [
     { label: "Overview", href: "/admin/dashboard", icon: LayoutDashboard },
@@ -82,7 +84,6 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
   const pathname = usePathname();
   const { userProfile, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
   const navItems = ROLE_NAV_ITEMS[role];
@@ -203,32 +204,8 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
 
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            {/* Notification Entry */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setNotifOpen((prev) => !prev);
-                  setProfileOpen(false);
-                }}
-                aria-label="Notifications"
-                className="relative rounded-lg border border-[#E2E8F0] p-2 text-[#475569] hover:bg-[#F8FAFC]"
-              >
-                <Bell className="h-4 w-4" />
-              </button>
-
-              {notifOpen && (
-                <div className="absolute right-0 mt-2 w-72 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-lg">
-                  <p className="text-sm font-semibold text-[#14532D]">
-                    Notifications
-                  </p>
-                  <p className="mt-2 text-xs text-[#64748B]">
-                    In-app notifications will appear here once connected in
-                    Stage 13.
-                  </p>
-                </div>
-              )}
-            </div>
+            {/* Notification Bell */}
+            <NotificationBell role={role} />
 
             {/* Profile Dropdown */}
             <div className="relative">
@@ -236,7 +213,6 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
                 type="button"
                 onClick={() => {
                   setProfileOpen((prev) => !prev);
-                  setNotifOpen(false);
                 }}
                 className="flex items-center gap-2 rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-sm hover:bg-[#F8FAFC]"
               >

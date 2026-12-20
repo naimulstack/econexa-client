@@ -3,6 +3,7 @@ export type UserRole = "CUSTOMER" | "OPERATOR" | "ADMIN";
 export type RequestStatus =
   | "REQUESTED"
   | "APPROVED"
+  | "PICKUP_ASSIGNED"
   | "REJECTED"
   | "SCHEDULED"
   | "COLLECTED"

@@ -1,261 +1,280 @@
-
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
 import {
-  Search,
-  MapPin,
   CalendarDays,
-  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  MapPin,
+  RefreshCw,
+  Search,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { ErrorState } from "@/components/shared/ErrorState";
+import { TableSkeleton } from "@/components/shared/PageLoader";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import {
+  getOperatorRequests,
+  type OperatorRequest,
+} from "@/lib/api/operator-portal";
+import type { ApiMeta } from "@/lib/types";
 
-const data = [
-  {
-    id: "ECN-1024",
-    name: "Rahim Ahmed",
-    address: "Panchlaish, Chattogram",
-    category: "Plastic",
-    weight: "5 kg",
-    date: "20 Dec 2026",
-    time: "10:30 AM",
-    status: "PICKUP_ASSIGNED",
-  },
-  {
-    id: "ECN-1023",
-    name: "Nusrat Jahan",
-    address: "GEC Circle, Chattogram",
-    category: "Paper",
-    weight: "3 kg",
-    date: "20 Dec 2026",
-    time: "12:00 PM",
-    status: "CONFIRMED",
-  },
-  {
-    id: "ECN-1021",
-    name: "Tanvir Hasan",
-    address: "Nasirabad, Chattogram",
-    category: "Organic",
-    weight: "8 kg",
-    date: "21 Dec 2026",
-    time: "09:00 AM",
-    status: "PICKUP_ASSIGNED",
-  },
-  {
-    id: "ECN-1018",
-    name: "Maliha Chowdhury",
-    address: "Khulshi, Chattogram",
-    category: "Plastic",
-    weight: "4 kg",
-    date: "19 Dec 2026",
-    time: "11:00 AM",
-    status: "PICKED_UP",
-  },
-  {
-    id: "ECN-1016",
-    name: "Sajid Karim",
-    address: "Agrabad, Chattogram",
-    category: "Metal",
-    weight: "6 kg",
-    date: "18 Dec 2026",
-    time: "02:00 PM",
-    status: "DELIVERED",
-  },
-];
+const PAGE_LIMIT = 10;
 
-const statusStyle: Record<string, string> = {
-  PICKUP_ASSIGNED: "bg-amber-50 text-amber-700",
-  CONFIRMED: "bg-blue-50 text-blue-700",
-  PICKED_UP: "bg-violet-50 text-violet-700",
-  DELIVERED: "bg-green-50 text-green-700",
-};
-
-export default function AssignedRequestsPage() {
+export default function OperatorAssignedRequestsPage() {
+  const [requests, setRequests] = useState<OperatorRequest[]>([]);
+  const [meta, setMeta] = useState<ApiMeta | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("ALL");
+  const [status, setStatus] = useState("ALL");
+  const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
 
-  const rows = useMemo(
-    () =>
-      data.filter(
-        (request) =>
-          (filter === "ALL" || request.status === filter) &&
-          `${request.id} ${request.name} ${request.address} ${request.category}`
-            .toLowerCase()
-            .includes(search.toLowerCase()),
-      ),
-    [search, filter],
-  );
+  const loadRequests = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await getOperatorRequests({
+        search: search.trim(),
+        status,
+        sort,
+        page,
+        limit: PAGE_LIMIT,
+      });
+      setRequests(res.items);
+      setMeta(res.meta ?? null);
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load requests",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [search, status, sort, page]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void loadRequests();
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [loadRequests]);
+
+  const totalPages = meta?.totalPages ?? 1;
+  const total = meta?.total ?? requests.length;
 
   return (
-    <main className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="text-sm font-medium text-green-700">
-            Operator Workspace
-          </p>
-
-          <h1 className="mt-1 text-3xl font-bold text-slate-900">
-            My Assigned Requests
+          <h1 className="text-2xl font-bold text-[#14532D]">
+            Assigned Requests
           </h1>
-
-          <p className="mt-2 text-sm text-slate-500">
-            Review and manage collection requests assigned to you.
+          <p className="text-sm text-[#64748B]">
+            View and manage waste collection requests assigned to you
+            automatically or by Admin.
           </p>
         </div>
+        <Button
+          variant="outline"
+          onClick={() => void loadRequests()}
+          disabled={loading}
+        >
+          <RefreshCw className="mr-2 h-4 w-4" />
+          Refresh
+        </Button>
+      </div>
 
-        {/* Statistics */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border bg-white p-5">
-            <p className="text-sm text-slate-500">Total Requests</p>
-            <p className="mt-2 text-2xl font-bold">05</p>
-          </div>
-
-          <div className="rounded-2xl border bg-white p-5">
-            <p className="text-sm text-slate-500">Awaiting Pickup</p>
-            <p className="mt-2 text-2xl font-bold text-amber-600">
-              03
-            </p>
-          </div>
-
-          <div className="rounded-2xl border bg-white p-5">
-            <p className="text-sm text-slate-500">Completed</p>
-            <p className="mt-2 text-2xl font-bold text-green-600">
-              01
-            </p>
-          </div>
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 lg:flex-row">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+          <Input
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search by request number, category, or address..."
+            className="pl-9"
+          />
         </div>
+        <Select
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value);
+            setPage(1);
+          }}
+          className="lg:w-56"
+          aria-label="Filter by status"
+        >
+          <option value="ALL">All Statuses</option>
+          <option value="PICKUP_ASSIGNED">New Assigned (Pickup Assigned)</option>
+          <option value="APPROVED">Approved (Legacy)</option>
+          <option value="SCHEDULED">Scheduled</option>
+          <option value="COLLECTED">Collected</option>
+          <option value="AWAITING_PAYMENT">Awaiting Payment</option>
+          <option value="PAID">Paid (Ready to Recycle)</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="CANCELLED">Cancelled</option>
+        </Select>
+        <Select
+          value={sort}
+          onChange={(e) => {
+            setSort(e.target.value);
+            setPage(1);
+          }}
+          className="lg:w-52"
+          aria-label="Sort requests"
+        >
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="preferredDate">Preferred Pickup Date</option>
+        </Select>
+      </div>
 
-        {/* Request Table */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 className="font-semibold text-slate-900">
-                Assigned Task List
-              </h2>
+      {loading && <TableSkeleton rows={5} />}
+      {!loading && error && (
+        <ErrorState message={error} onRetry={() => void loadRequests()} />
+      )}
+      {!loading && !error && requests.length === 0 && (
+        <EmptyState
+          icon={<ClipboardList className="h-6 w-6" />}
+          title="No assigned requests"
+          description="Requests assigned to you automatically or by Admin will appear here."
+        />
+      )}
 
-              <p className="mt-1 text-sm text-slate-500">
-                Search and filter your assigned requests.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <div className="relative">
-                <Search
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                  size={17}
-                />
-
-                <input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search request or customer..."
-                  className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-green-500 sm:w-64"
-                />
-              </div>
-
-              <select
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-green-500"
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="CONFIRMED">Confirmed</option>
-                <option value="PICKUP_ASSIGNED">Pickup Assigned</option>
-                <option value="PICKED_UP">Picked Up</option>
-                <option value="DELIVERED">Delivered</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[850px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-                <tr>
-                  {[
-                    "Request ID",
-                    "Customer",
-                    "Pickup Location",
-                    "Waste",
-                    "Schedule",
-                    "Status",
-                    "Action",
-                  ].map((heading) => (
-                    <th key={heading} className="px-4 py-3">
-                      {heading}
-                    </th>
-                  ))}
+      {!loading && !error && requests.length > 0 && (
+        <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[1100px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs uppercase text-[#64748B]">
+                  <th className="px-5 py-3.5">Request #</th>
+                  <th className="px-5 py-3.5">Customer</th>
+                  <th className="px-5 py-3.5">Area</th>
+                  <th className="px-5 py-3.5">Pickup Address</th>
+                  <th className="px-5 py-3.5">Waste / Estimated Weight</th>
+                  <th className="px-5 py-3.5">Preferred Date &amp; Time</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Action</th>
                 </tr>
               </thead>
-
-              <tbody className="divide-y divide-slate-100">
-                {rows.map((request) => (
-                  <tr key={request.id}>
-                    <td className="px-4 py-4 font-semibold text-slate-800">
-                      {request.id}
-                    </td>
-
-                    <td className="px-4 py-4 text-slate-600">
-                      {request.name}
-                    </td>
-
-                    <td className="px-4 py-4 text-slate-600">
-                      <span className="flex items-center gap-1">
-                        <MapPin size={14} />
-                        {request.address}
-                      </span>
-                    </td>
-
-                    <td className="px-4 py-4 text-slate-600">
-                      {request.category}
-                      <span className="block text-xs text-slate-400">
-                        {request.weight} estimated
-                      </span>
-                    </td>
-
-                    <td className="px-4 py-4 text-slate-600">
-                      <span className="flex items-center gap-1">
-                        <CalendarDays size={14} />
-                        {request.date}
-                      </span>
-
-                      <span className="text-xs text-slate-400">
-                        {request.time}
-                      </span>
-                    </td>
-
-                    <td className="px-4 py-4">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                          statusStyle[request.status] ||
-                          "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {request.status.replaceAll("_", " ")}
-                      </span>
-                    </td>
-
-                    <td className="px-4 py-4">
-                      <Link
-                        href={`/operator/assigned-requests/${request.id}`}
-                        className="inline-flex items-center gap-1 font-semibold text-green-700"
-                      >
-                        Open
-                        <ArrowUpRight size={14} />
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {requests.map((req) => {
+                  const estWeight = req.items.reduce(
+                    (sum, item) => sum + item.estimatedWeightKg,
+                    0,
+                  );
+                  return (
+                    <tr key={req._id} className="hover:bg-[#F0FDF4]/50">
+                      <td className="px-5 py-4 font-mono text-xs font-semibold text-[#14532D]">
+                        {req.requestNumber}
+                      </td>
+                      <td className="px-5 py-4">
+                        <p className="font-medium text-[#1E293B]">
+                          {req.customerId?.name ?? "—"}
+                        </p>
+                        <p className="text-xs text-[#64748B]">
+                          {req.customerId?.phone || req.customerId?.email || ""}
+                        </p>
+                      </td>
+                      <td className="px-5 py-4 text-[#475569]">
+                        <div className="flex items-center gap-1.5">
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#16A34A]" />
+                          <span>
+                            {req.areaId?.name
+                              ? `${req.areaId.name}${req.areaId.city ? `, ${req.areaId.city}` : ""}`
+                              : "—"}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="max-w-[220px] px-5 py-4 text-[#475569]">
+                        <p className="truncate" title={req.pickupAddress}>
+                          {req.pickupAddress}
+                        </p>
+                      </td>
+                      <td className="px-5 py-4">
+                        <p className="max-w-[200px] text-xs font-medium text-[#1E293B]">
+                          {req.items
+                            .map((item) => item.categoryNameSnapshot)
+                            .join(", ") || "—"}
+                        </p>
+                        <p className="mt-1 text-xs font-semibold text-[#16A34A]">
+                          {estWeight.toFixed(1)} kg
+                        </p>
+                      </td>
+                      <td className="px-5 py-4 text-xs text-[#475569]">
+                        <div className="flex items-start gap-1.5">
+                          <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#64748B]" />
+                          <div>
+                            <p>
+                              {new Date(req.preferredDate).toLocaleDateString()}
+                            </p>
+                            <p className="mt-0.5 text-[#64748B]">
+                              {req.preferredTimeSlot}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-5 py-4">
+                        <StatusBadge status={req.status} />
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <Link href={`/operator/assigned-requests/${req._id}`}>
+                          <Button
+                            size="sm"
+                            className="bg-[#16A34A] text-white hover:bg-[#15803D]"
+                          >
+                            Manage
+                          </Button>
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
-
-            {rows.length === 0 && (
-              <p className="py-12 text-center text-sm text-slate-500">
-                No matching requests found.
-              </p>
-            )}
           </div>
-        </section>
-      </div>
-    </main>
+
+          {meta && total > 0 && (
+            <div className="flex flex-col justify-between gap-3 border-t border-[#E2E8F0] px-5 py-4 sm:flex-row sm:items-center">
+              <p className="text-xs text-[#64748B]">
+                Page <span className="font-semibold">{page}</span> of{" "}
+                <span className="font-semibold">{totalPages}</span> ·{" "}
+                {total} total assigned request{total === 1 ? "" : "s"}
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                  disabled={page <= 1 || loading}
+                >
+                  <ChevronLeft className="mr-1 h-4 w-4" />
+                  Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setPage((prev) => Math.min(totalPages, prev + 1))
+                  }
+                  disabled={page >= totalPages || loading}
+                >
+                  Next
+                  <ChevronRight className="ml-1 h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

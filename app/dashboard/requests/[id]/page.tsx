@@ -29,6 +29,7 @@ import type { RequestStatus } from "@/lib/types";
 const CANCELLABLE_STATUSES: RequestStatus[] = [
   "REQUESTED",
   "APPROVED",
+  "PICKUP_ASSIGNED",
   "SCHEDULED",
 ];
 

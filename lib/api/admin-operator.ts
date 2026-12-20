@@ -19,6 +19,7 @@ export interface Operator {
   role: "OPERATOR";
   isActive: boolean;
   assignedAreaId?: { _id: string; name: string; city?: string } | null;
+  pendingWorkload?: number;
   assignedRequestCount?: number;
   createdAt: string;
 }
@@ -46,6 +47,7 @@ async function requireToken(): Promise<string> {
 export const getAdminOperators = async (params?: {
   search?: string;
   isActive?: string;
+  areaId?: string;
   page?: number;
   limit?: number;
 }): Promise<OperatorListResponse> => {

@@ -1,321 +1,313 @@
-
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
-  ArrowUpRight,
-  ClipboardList,
+  ArrowRight,
+  CalendarClock,
   CheckCircle2,
-  Clock3,
+  ClipboardList,
+  PackageCheck,
   Scale,
-  Truck,
-  CalendarDays,
-  MapPin,
-  ChevronRight,
-  Recycle,
+  Sparkles,
 } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
-const stats = [
-  {
-    label: "Assigned Requests",
-    value: "24",
-    note: "All assigned tasks",
-    icon: ClipboardList,
-  },
-  {
-    label: "Pending Pickups",
-    value: "08",
-    note: "Need your attention",
-    icon: Clock3,
-  },
-  {
-    label: "Completed Collections",
-    value: "16",
-    note: "This month",
-    icon: CheckCircle2,
-  },
-  {
-    label: "Waste Collected",
-    value: "128 kg",
-    note: "This month",
-    icon: Scale,
-  },
-];
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { ErrorState } from "@/components/shared/ErrorState";
+import {
+  DashboardCardSkeleton,
+  TableSkeleton,
+} from "@/components/shared/PageLoader";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  getOperatorDashboard,
+  type OperatorDashboardData,
+} from "@/lib/api/operator-portal";
 
-const requests = [
-  {
-    id: "ECN-1024",
-    customer: "Rahim Ahmed",
-    address: "Panchlaish, Chattogram",
-    category: "Plastic",
-    date: "Today, 10:30 AM",
-    status: "Pickup assigned",
-  },
-  {
-    id: "ECN-1023",
-    customer: "Nusrat Jahan",
-    address: "GEC Circle, Chattogram",
-    category: "Paper",
-    date: "Today, 12:00 PM",
-    status: "Confirmed",
-  },
-  {
-    id: "ECN-1021",
-    customer: "Tanvir Hasan",
-    address: "Nasirabad, Chattogram",
-    category: "Organic",
-    date: "Tomorrow, 09:00 AM",
-    status: "Pickup assigned",
-  },
-];
+const COLORS = ["#16A34A", "#2563EB", "#0D9488", "#22C55E", "#8B5CF6"];
 
 export default function OperatorDashboardPage() {
+  const { userProfile } = useAuth();
+  const [data, setData] = useState<OperatorDashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = () => {
+    setLoading(true);
+    setError(null);
+    getOperatorDashboard()
+      .then((res) => setData(res))
+      .catch((err: unknown) =>
+        setError(
+          err instanceof Error ? err.message : "Failed to load dashboard",
+        ),
+      )
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    let active = true;
+    getOperatorDashboard()
+      .then((res) => {
+        if (active) setData(res);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load dashboard",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const cards = data
+    ? [
+        {
+          label: "Total Assigned",
+          value: data.summary.totalAssigned,
+          icon: ClipboardList,
+          bg: "bg-[#DBEAFE] text-[#2563EB]",
+        },
+        {
+          label: "New Assigned",
+          value: data.summary.newAssigned,
+          icon: Sparkles,
+          bg: "bg-amber-100 text-amber-700",
+        },
+        {
+          label: "Scheduled Pickups",
+          value: data.summary.scheduledPickups,
+          icon: CalendarClock,
+          bg: "bg-blue-100 text-[#2563EB]",
+        },
+        {
+          label: "Collected",
+          value: data.summary.collectedRequests,
+          icon: PackageCheck,
+          bg: "bg-teal-100 text-[#0D9488]",
+        },
+        {
+          label: "Completed",
+          value: data.summary.completedRequests,
+          icon: CheckCircle2,
+          bg: "bg-[#DCFCE7] text-[#16A34A]",
+        },
+        {
+          label: "Total Weight",
+          value: `${data.summary.totalCollectedWeight.toFixed(1)} kg`,
+          icon: Scale,
+          bg: "bg-[#F0FDF4] text-[#14532D]",
+        },
+      ]
+    : [];
+
   return (
-    <main className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl space-y-7">
-
-        {/* Header */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-sm font-medium text-green-700">
-              Operator Workspace
-            </p>
-
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Good morning, Operator 👋
-            </h1>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Here’s what’s happening with your collection tasks today.
-            </p>
-          </div>
-
-          <Link
-            href="/operator/assigned-requests"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700"
-          >
-            View Assigned Requests
-            <ArrowUpRight size={16} />
-          </Link>
+    <div className="space-y-6">
+      <motion.div
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#14532D] to-[#16A34A] p-6 text-white sm:flex-row sm:items-center"
+      >
+        <div>
+          <p className="text-xs uppercase tracking-widest text-emerald-200">
+            Operator Portal
+          </p>
+          <h1 className="mt-1 text-2xl font-bold">
+            Welcome, {userProfile?.name ?? "Operator"}
+          </h1>
+          <p className="mt-1 text-sm text-emerald-100/90">
+            Manage assigned pickups, record collected weights, and log
+            recycling outcomes.
+          </p>
         </div>
+        <Link href="/operator/assigned-requests">
+          <Button className="bg-white text-[#14532D] hover:bg-emerald-50">
+            View Assigned Requests
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </Link>
+      </motion.div>
 
-        {/* Statistics */}
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map(({ label, value, note, icon: Icon }) => (
-            <div
-              key={label}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-slate-500">
-                  {label}
-                </span>
+      {loading && (
+        <div className="space-y-6">
+          <DashboardCardSkeleton count={6} />
+          <TableSkeleton rows={4} />
+        </div>
+      )}
 
-                <span className="rounded-xl bg-green-50 p-2.5 text-green-700">
-                  <Icon size={19} />
-                </span>
-              </div>
+      {!loading && error && <ErrorState message={error} onRetry={load} />}
 
-              <p className="mt-4 text-3xl font-bold text-slate-900">
-                {value}
-              </p>
-
-              <p className="mt-1 text-xs text-slate-500">{note}</p>
-            </div>
-          ))}
-        </section>
-
-        {/* Schedule and Performance */}
-        <section className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-
-          {/* Today's Schedule */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="mb-5 flex items-center justify-between">
-              <div>
-                <h2 className="font-semibold text-slate-900">
-                  Today’s Collection Schedule
-                </h2>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  Your upcoming pickup assignments
-                </p>
-              </div>
-
-              <CalendarDays className="text-green-700" size={21} />
-            </div>
-
-            <div className="space-y-4">
-              {requests.slice(0, 2).map((request) => (
-                <div
-                  key={request.id}
-                  className="flex gap-3 rounded-xl bg-slate-50 p-4"
-                >
-                  <div className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-green-500" />
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-semibold text-slate-800">
-                        {request.customer}
+      {!loading && !error && data && (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {cards.map((c) => {
+              const Icon = c.icon;
+              return (
+                <Card key={c.label}>
+                  <CardContent className="flex items-center justify-between p-5">
+                    <div>
+                      <p className="text-xs font-medium uppercase text-[#64748B]">
+                        {c.label}
                       </p>
-
-                      <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-800">
-                        {request.date}
-                      </span>
+                      <p className="mt-2 text-2xl font-bold text-[#14532D]">
+                        {c.value}
+                      </p>
                     </div>
-
-                    <p className="mt-1 flex items-center gap-1 text-sm text-slate-500">
-                      <MapPin size={14} />
-                      {request.address}
-                    </p>
-
-                    <p className="mt-2 text-xs text-slate-500">
-                      {request.id} · {request.category} Waste
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <Link
-              href="/operator/assigned-requests"
-              className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-green-700 hover:text-green-800"
-            >
-              See All Assignments
-              <ChevronRight size={16} />
-            </Link>
+                    <div className={`rounded-xl p-3 ${c.bg}`}>
+                      <Icon className="h-5 w-5" />
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
 
-          {/* Monthly Performance */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="font-semibold text-slate-900">
-              Monthly Performance
-            </h2>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Monthly Collected Weight (kg)</CardTitle>
+                <CardDescription>
+                  Your verified collection volume over time
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="h-64">
+                {data.charts.monthlyCollection.length === 0 ? (
+                  <EmptyState
+                    title="No collection data yet"
+                    description="Completed pickups will appear here."
+                  />
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={data.charts.monthlyCollection}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="month" fontSize={12} />
+                      <YAxis fontSize={12} />
+                      <Tooltip />
+                      <Bar dataKey="weight" fill="#16A34A" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
+              </CardContent>
+            </Card>
 
-            <p className="mt-1 text-sm text-slate-500">
-              Your collection progress
-            </p>
-
-            <div className="mt-6 flex items-end justify-between">
-              <div>
-                <p className="text-3xl font-bold text-slate-900">
-                  16{" "}
-                  <span className="text-base font-medium text-slate-400">
-                    / 24
-                  </span>
-                </p>
-
-                <p className="mt-1 text-xs text-slate-500">
-                  Requests completed
-                </p>
-              </div>
-
-              <span className="text-lg font-bold text-green-700">
-                67%
-              </span>
-            </div>
-
-            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full w-[67%] rounded-full bg-green-500" />
-            </div>
-
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-green-50 p-3">
-                <Recycle className="text-green-700" size={18} />
-
-                <p className="mt-2 text-lg font-bold text-slate-900">
-                  128 kg
-                </p>
-
-                <p className="text-xs text-slate-500">Collected</p>
-              </div>
-
-              <div className="rounded-xl bg-blue-50 p-3">
-                <Truck className="text-blue-700" size={18} />
-
-                <p className="mt-2 text-lg font-bold text-slate-900">
-                  12
-                </p>
-
-                <p className="text-xs text-slate-500">Pickup Trips</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Recent Requests */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-center justify-between p-5">
-            <div>
-              <h2 className="font-semibold text-slate-900">
-                Recent Assigned Requests
-              </h2>
-
-              <p className="mt-1 text-sm text-slate-500">
-                Quick access to your latest tasks
-              </p>
-            </div>
-
-            <Link
-              href="/operator/assigned-requests"
-              className="text-sm font-semibold text-green-700"
-            >
-              View All
-            </Link>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                <tr>
-                  <th className="px-5 py-3">Request</th>
-                  <th className="px-5 py-3">Customer</th>
-                  <th className="px-5 py-3">Category</th>
-                  <th className="px-5 py-3">Schedule</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3">Action</th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-slate-100">
-                {requests.map((request) => (
-                  <tr key={request.id}>
-                    <td className="px-5 py-4 font-semibold text-slate-700">
-                      {request.id}
-                    </td>
-
-                    <td className="px-5 py-4 text-slate-600">
-                      {request.customer}
-                    </td>
-
-                    <td className="px-5 py-4 text-slate-600">
-                      {request.category}
-                    </td>
-
-                    <td className="px-5 py-4 text-slate-600">
-                      {request.date}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">
-                        {request.status}
-                      </span>
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <Link
-                        href={`/operator/assigned-requests/${request.id}`}
-                        className="font-semibold text-green-700"
+            <Card>
+              <CardHeader>
+                <CardTitle>Waste Category Distribution</CardTitle>
+                <CardDescription>Collected weight by category</CardDescription>
+              </CardHeader>
+              <CardContent className="h-64">
+                {data.charts.categoryDistribution.length === 0 ? (
+                  <EmptyState
+                    title="No category data yet"
+                    description="Record collections to view category distribution."
+                  />
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={data.charts.categoryDistribution}
+                        dataKey="value"
+                        nameKey="name"
+                        outerRadius={80}
+                        paddingAngle={3}
                       >
-                        Details
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                        {data.charts.categoryDistribution.map((entry, idx) => (
+                          <Cell
+                            key={entry.name}
+                            fill={COLORS[idx % COLORS.length]}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                )}
+              </CardContent>
+            </Card>
           </div>
-        </section>
-      </div>
-    </main>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Recent Assigned Requests</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {data.recentRequests.length === 0 ? (
+                <EmptyState
+                  title="No assigned requests"
+                  description="Requests assigned to you by Admin will appear here."
+                />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[600px] text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-[#E2E8F0] text-xs uppercase text-[#64748B]">
+                        <th className="py-2.5 pr-4">Request #</th>
+                        <th className="py-2.5 pr-4">Customer</th>
+                        <th className="py-2.5 pr-4">Area</th>
+                        <th className="py-2.5 pr-4">Status</th>
+                        <th className="py-2.5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E2E8F0]">
+                      {data.recentRequests.map((req) => (
+                        <tr key={req._id}>
+                          <td className="py-3 pr-4 font-mono text-xs font-semibold text-[#14532D]">
+                            {req.requestNumber}
+                          </td>
+                          <td className="py-3 pr-4">
+                            {req.customerId?.name ?? "—"}
+                          </td>
+                          <td className="py-3 pr-4 text-[#475569]">
+                            {req.areaId?.name ?? "—"}
+                          </td>
+                          <td className="py-3 pr-4">
+                            <StatusBadge status={req.status} />
+                          </td>
+                          <td className="py-3 text-right">
+                            <Link href={`/operator/assigned-requests/${req._id}`}>
+                              <Button size="sm" variant="outline">
+                                Manage
+                              </Button>
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
+    </div>
   );
 }

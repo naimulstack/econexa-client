@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Footer } from "@/components/layout/Footer";
 import { cn } from "@/lib/utils";
 
 const poppins = Poppins({
@@ -37,6 +38,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#F8FAFC] text-[#1E293B] antialiased">
         <ThemeProvider>
           {children}
+          <Footer />
           <Toaster position="top-right" richColors closeButton />
         </ThemeProvider>
       </body>

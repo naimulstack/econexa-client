@@ -30,6 +30,7 @@ import type { ApiMeta, RequestStatus } from "@/lib/types";
 const CANCELLABLE_STATUSES: RequestStatus[] = [
   "REQUESTED",
   "APPROVED",
+  "PICKUP_ASSIGNED",
   "SCHEDULED",
 ];
 
@@ -223,6 +224,7 @@ export default function MyRequestsPage() {
           <option value="ALL">All Statuses</option>
           <option value="REQUESTED">Requested</option>
           <option value="APPROVED">Approved</option>
+          <option value="PICKUP_ASSIGNED">Pickup Assigned</option>
           <option value="SCHEDULED">Scheduled</option>
           <option value="COLLECTED">Collected</option>
           <option value="AWAITING_PAYMENT">Awaiting Payment</option>

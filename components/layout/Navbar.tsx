@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { BrandLogo } from "@/components/shared/BrandLogo";
+import { NotificationBell } from "@/components/shared/NotificationBell";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -73,6 +74,7 @@ export function Navbar() {
             <div className="h-9 w-28 animate-pulse rounded-lg bg-[#E2E8F0] dark:bg-slate-800" />
           ) : isAuthenticated && userProfile ? (
             <>
+              <NotificationBell role={userProfile.role} />
               <Link href={dashboardHref}>
                 <Button
                   variant="outline"
@@ -163,6 +165,9 @@ export function Navbar() {
 
         {/* Mobile Actions */}
         <div className="flex items-center gap-2 md:hidden">
+          {isAuthenticated && userProfile && (
+            <NotificationBell role={userProfile.role} />
+          )}
           <ThemeToggle />
           <button
             type="button"

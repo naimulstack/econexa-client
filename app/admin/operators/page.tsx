@@ -38,6 +38,7 @@ import {
   type Operator,
   type OperatorStats,
 } from "@/lib/api/admin-operator";
+import { getActiveAreas, type Area } from "@/lib/api/admin-area";
 
 const initialForm: CreateOperatorPayload = {
   name: "",
@@ -68,6 +69,27 @@ export default function AdminOperatorsPage() {
   const [createdOperator, setCreatedOperator] = useState<Operator | null>(null);
   const [actionId, setActionId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Operator | null>(null);
+  const [areas, setAreas] = useState<Area[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    getActiveAreas()
+      .then((items) => {
+        if (active) setAreas(items);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          toast.error(
+            err instanceof Error
+              ? err.message
+              : "Failed to load active areas.",
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const loadOperators = useCallback(async () => {
     setListLoading(true);
@@ -144,6 +166,9 @@ export default function AdminOperatorsPage() {
         email: form.email.trim().toLowerCase(),
         phone: form.phone.trim(),
         password: form.password,
+        ...(form.assignedAreaId
+          ? { assignedAreaId: form.assignedAreaId }
+          : {}),
       });
 
       setCreatedOperator(operator);
@@ -181,6 +206,30 @@ export default function AdminOperatorsPage() {
         err instanceof Error ? err.message : "Failed to update operator.";
       setError(message);
       toast.error(message);
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  const handleAreaChange = async (operator: Operator, areaId: string) => {
+    setActionId(operator._id);
+    setError("");
+    setSuccess("");
+    try {
+      const updated = await updateOperator(operator._id, {
+        assignedAreaId: areaId || null,
+      });
+      const areaLabel = updated.assignedAreaId?.name ?? "Unassigned";
+      const message = `${updated.name} assigned area updated to ${areaLabel}.`;
+      setSuccess(message);
+      toast.success(message);
+      await loadOperators();
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to update assigned area.";
+      setError(message);
+      toast.error(message);
+      await loadOperators();
     } finally {
       setActionId(null);
     }
@@ -226,8 +275,8 @@ export default function AdminOperatorsPage() {
             Operator Management
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-[#64748B]">
-            View active operators, create new operator accounts, and manage
-            account status.
+            View active operators, assign service areas, create new operator
+            accounts, monitor pending workload, and manage account status.
           </p>
         </div>
 
@@ -392,8 +441,8 @@ export default function AdminOperatorsPage() {
                   <tr className="border-b border-[#E2E8F0] text-xs uppercase tracking-wider text-[#64748B]">
                     <th className="py-3 pr-4 font-medium">Operator</th>
                     <th className="py-3 pr-4 font-medium">Phone</th>
-                    <th className="py-3 pr-4 font-medium">Area</th>
-                    <th className="py-3 pr-4 font-medium">Assigned Requests</th>
+                    <th className="py-3 pr-4 font-medium">Assigned Area</th>
+                    <th className="py-3 pr-4 font-medium">Pending Workload</th>
                     <th className="py-3 pr-4 font-medium">Status</th>
                     <th className="py-3 text-right font-medium">Actions</th>
                   </tr>
@@ -420,11 +469,36 @@ export default function AdminOperatorsPage() {
                       <td className="py-3.5 pr-4 text-[#475569]">
                         {op.phone || "—"}
                       </td>
-                      <td className="py-3.5 pr-4 text-[#475569]">
-                        {op.assignedAreaId?.name || "Unassigned"}
+                      <td className="py-3.5 pr-4">
+                        <Select
+                          value={op.assignedAreaId?._id ?? ""}
+                          onChange={(e) =>
+                            void handleAreaChange(op, e.target.value)
+                          }
+                          disabled={actionId === op._id}
+                          aria-label={`Assigned area for ${op.name}`}
+                          className="h-9 min-w-[170px] text-xs"
+                        >
+                          <option value="">Unassigned</option>
+                          {op.assignedAreaId &&
+                            !areas.some(
+                              (area) => area._id === op.assignedAreaId?._id,
+                            ) && (
+                              <option value={op.assignedAreaId._id}>
+                                {op.assignedAreaId.name} (inactive)
+                              </option>
+                            )}
+                          {areas.map((area) => (
+                            <option key={area._id} value={area._id}>
+                              {area.name} — {area.city}
+                            </option>
+                          ))}
+                        </Select>
                       </td>
-                      <td className="py-3.5 pr-4 font-semibold text-[#14532D]">
-                        {op.assignedRequestCount ?? 0}
+                      <td className="py-3.5 pr-4">
+                        <span className="inline-flex min-w-9 justify-center rounded-full bg-[#DCFCE7] px-2.5 py-1 text-xs font-semibold text-[#14532D]">
+                          {op.pendingWorkload ?? op.assignedRequestCount ?? 0}
+                        </span>
                       </td>
                       <td className="py-3.5 pr-4">
                         <Badge variant={op.isActive ? "default" : "warning"}>
@@ -602,6 +676,28 @@ export default function AdminOperatorsPage() {
                 </div>
               </FormField>
             </div>
+
+            <FormField label="Assigned Area">
+              <Select
+                value={form.assignedAreaId ?? ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    assignedAreaId: e.target.value || undefined,
+                  })
+                }
+              >
+                <option value="">Select active area</option>
+                {areas.map((area) => (
+                  <option key={area._id} value={area._id}>
+                    {area.name} — {area.city}
+                  </option>
+cd                ))}
+              </Select>
+              <p className="mt-1.5 text-xs text-[#64748B]">
+                Required for automatic pickup-request assignment in this area.
+              </p>
+            </FormField>
 
             <div className="flex flex-col-reverse gap-3 border-t border-[#E2E8F0] pt-5 sm:flex-row sm:justify-end">
               <Button

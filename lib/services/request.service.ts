@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/apiClient";
+import { notifyNotificationsRefresh } from "@/lib/api/notifications";
 import type { PaymentStatus, ProcessingStatus, RequestStatus } from "@/lib/types";
 
 export interface RequestLineItem {
@@ -19,6 +20,29 @@ export interface RequestStatusLog {
   role: "CUSTOMER" | "OPERATOR" | "ADMIN";
   note?: string;
   timestamp: string;
+}
+
+export interface RequestAssignmentLog {
+  operatorId:
+    | string
+    | {
+        _id: string;
+        name?: string;
+        email?: string;
+        phone?: string;
+      };
+  assignedBy?:
+    | string
+    | {
+        _id: string;
+        name?: string;
+        email?: string;
+        role?: string;
+      }
+    | null;
+  method: "AUTO" | "MANUAL";
+  note?: string;
+  assignedAt: string;
 }
 
 export interface CollectionRequestRecord {
@@ -43,6 +67,7 @@ export interface CollectionRequestRecord {
   status: RequestStatus;
   paymentStatus: PaymentStatus;
   statusHistory: RequestStatusLog[];
+  assignmentHistory?: RequestAssignmentLog[];
   createdAt: string;
   updatedAt: string;
 }
@@ -70,6 +95,7 @@ export async function createPickupRequest(
     token,
     body: payload,
   });
+  notifyNotificationsRefresh();
   return res.data;
 }
 
@@ -110,5 +136,6 @@ export async function cancelRequest(
       body: cancellationReason ? { cancellationReason } : {},
     },
   );
+  notifyNotificationsRefresh();
   return res.data;
 }

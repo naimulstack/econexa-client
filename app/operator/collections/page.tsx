@@ -1,276 +1,145 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { PackageCheck, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { ErrorState } from "@/components/shared/ErrorState";
+import { TableSkeleton } from "@/components/shared/PageLoader";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 import {
-  Camera,
-  CheckCircle2,
-  ClipboardCheck,
-  Scale,
-  Search,
-} from "lucide-react";
+  getOperatorRequests,
+  type OperatorRequest,
+} from "@/lib/api/operator-portal";
 
-const tasks = [
-  {
-    id: "ECN-1024",
-    customer: "Rahim Ahmed",
-    category: "Plastic",
-    estimated: "5 kg",
-    address: "Panchlaish, Chattogram",
-    status: "Ready for pickup",
-  },
-  {
-    id: "ECN-1023",
-    customer: "Nusrat Jahan",
-    category: "Paper",
-    estimated: "3 kg",
-    address: "GEC Circle, Chattogram",
-    status: "Ready for pickup",
-  },
-  {
-    id: "ECN-1021",
-    customer: "Tanvir Hasan",
-    category: "Organic",
-    estimated: "8 kg",
-    address: "Nasirabad, Chattogram",
-    status: "Scheduled",
-  },
-];
+export default function OperatorCollectionsPage() {
+  const [items, setItems] = useState<OperatorRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-export default function CollectionsPage() {
-  const [search, setSearch] = useState("");
+  const load = () => {
+    setLoading(true);
+    setError(null);
+    getOperatorRequests({ limit: 50 })
+      .then((res) =>
+        setItems(
+          res.items.filter((r) =>
+            ["SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID"].includes(
+              r.status,
+            ),
+          ),
+        ),
+      )
+      .catch((err: unknown) =>
+        setError(
+          err instanceof Error ? err.message : "Failed to load collections",
+        ),
+      )
+      .finally(() => setLoading(false));
+  };
 
-  const filteredTasks = tasks.filter((task) =>
-    `${task.id} ${task.customer}`
-      .toLowerCase()
-      .includes(search.toLowerCase()),
-  );
+  useEffect(() => {
+    let active = true;
+    getOperatorRequests({ limit: 50 })
+      .then((res) => {
+        if (active) {
+          setItems(
+            res.items.filter((r) =>
+              ["SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID"].includes(
+                r.status,
+              ),
+            ),
+          );
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load collections",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
-    <main className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-medium text-green-700">
-            Operator Workspace
-          </p>
-
-          <h1 className="mt-1 text-3xl font-bold text-slate-900">
-            Collection Management
+          <h1 className="text-2xl font-bold text-[#14532D]">
+            Active Collections
           </h1>
-
-          <p className="mt-2 text-sm text-slate-500">
-            Record the actual collected waste and submit collection proof.
+          <p className="text-sm text-[#64748B]">
+            Scheduled pickups, collected waste, and paid requests ready for
+            recycling.
           </p>
         </div>
+        <Button variant="outline" onClick={load} disabled={loading}>
+          <RefreshCw className="mr-2 h-4 w-4" />
+          Refresh
+        </Button>
+      </div>
 
-        {/* Statistics */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Metric
-            label="Ready for Pickup"
-            value="02"
-            icon={<ClipboardCheck size={20} />}
-          />
+      {loading && <TableSkeleton rows={5} />}
+      {!loading && error && <ErrorState message={error} onRetry={load} />}
+      {!loading && !error && items.length === 0 && (
+        <EmptyState
+          icon={<PackageCheck className="h-6 w-6" />}
+          title="No active collections"
+          description="Scheduled and collected requests assigned to you will appear here."
+        />
+      )}
 
-          <Metric
-            label="In Progress"
-            value="01"
-            icon={<Scale size={20} />}
-          />
-
-          <Metric
-            label="Completed Today"
-            value="04"
-            icon={<CheckCircle2 size={20} />}
-          />
+      {!loading && !error && items.length > 0 && (
+        <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs uppercase text-[#64748B]">
+                  <th className="px-5 py-3.5">Request #</th>
+                  <th className="px-5 py-3.5">Customer</th>
+                  <th className="px-5 py-3.5">Final Fee</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Payment</th>
+                  <th className="px-5 py-3.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {items.map((req) => (
+                  <tr key={req._id} className="hover:bg-[#F0FDF4]/50">
+                    <td className="px-5 py-4 font-mono text-xs font-semibold text-[#14532D]">
+                      {req.requestNumber}
+                    </td>
+                    <td className="px-5 py-4">{req.customerId?.name ?? "—"}</td>
+                    <td className="px-5 py-4 font-medium">
+                      ৳{(req.finalFee || req.estimatedFee).toFixed(2)}
+                    </td>
+                    <td className="px-5 py-4">
+                      <StatusBadge status={req.status} />
+                    </td>
+                    <td className="px-5 py-4">
+                      <StatusBadge status={req.paymentStatus} />
+                    </td>
+                    <td className="px-5 py-4 text-right">
+                      <Link href={`/operator/assigned-requests/${req._id}`}>
+                        <Button size="sm" variant="outline">
+                          Open
+                        </Button>
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-
-        {/* Pickup Tasks */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <div>
-              <h2 className="font-semibold text-slate-900">
-                Pickup Tasks
-              </h2>
-
-              <p className="mt-1 text-sm text-slate-500">
-                Select a task to record collection information.
-              </p>
-            </div>
-
-            <div className="relative">
-              <Search
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                size={16}
-              />
-
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search tasks..."
-                className="rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-green-500"
-              />
-            </div>
-          </div>
-
-          <div className="mt-5 space-y-3">
-            {filteredTasks.map((task) => (
-              <div
-                key={task.id}
-                className="rounded-xl border border-slate-200 p-4"
-              >
-                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                  <div>
-                    <p className="font-semibold text-slate-900">
-                      {task.id} · {task.customer}
-                    </p>
-
-                    <p className="mt-1 text-sm text-slate-500">
-                      {task.address}
-                    </p>
-
-                    <p className="mt-2 text-xs text-slate-500">
-                      {task.category} · Estimated {task.estimated} ·{" "}
-                      {task.status}
-                    </p>
-                  </div>
-
-                  <a
-                    href="#collection-form"
-                    className="w-fit rounded-lg bg-green-50 px-3 py-2 text-sm font-semibold text-green-700"
-                  >
-                    Record Collection
-                  </a>
-                </div>
-              </div>
-            ))}
-
-            {filteredTasks.length === 0 && (
-              <p className="py-8 text-center text-sm text-slate-500">
-                No tasks found.
-              </p>
-            )}
-          </div>
-        </section>
-
-        {/* Collection Form */}
-        <section
-          id="collection-form"
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-        >
-          <div className="mb-5">
-            <h2 className="font-semibold text-slate-900">
-              Collection Record
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Record the collection details below.
-            </p>
-          </div>
-
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="grid gap-4 md:grid-cols-2"
-          >
-            <Field label="Request ID">
-              <select className="field">
-                <option>ECN-1024</option>
-                <option>ECN-1023</option>
-                <option>ECN-1021</option>
-              </select>
-            </Field>
-
-            <Field label="Actual Collected Weight (kg)">
-              <input
-                className="field"
-                type="number"
-                min="0"
-                step="0.1"
-                placeholder="e.g. 4.5"
-              />
-            </Field>
-
-            <Field label="Collection Status">
-              <select className="field">
-                <option value="PICKED_UP">Picked Up</option>
-                <option value="IN_TRANSIT">In Transit</option>
-                <option value="DELIVERED">Delivered</option>
-                <option value="DELIVERY_FAILED">
-                  Delivery Failed
-                </option>
-              </select>
-            </Field>
-
-            <Field label="Proof Image">
-              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-slate-300 px-3 py-2.5 text-sm text-slate-500">
-                <Camera size={17} />
-                Choose Collection Photo
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                />
-              </label>
-            </Field>
-
-            <div className="md:col-span-2">
-              <Field label="Collection Notes">
-                <textarea
-                  rows={3}
-                  className="field"
-                  placeholder="Write any notes about this collection..."
-                />
-              </Field>
-            </div>
-
-            <div className="md:col-span-2">
-              <button
-                type="submit"
-                className="rounded-xl bg-green-600 px-5 py-3 text-sm font-semibold text-white hover:bg-green-700"
-              >
-                Submit Collection Record
-              </button>
-            </div>
-          </form>
-        </section>
-      </div>
-    </main>
-  );
-}
-
-function Metric({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="flex items-center justify-between text-green-700">
-        {label}
-        {icon}
-      </div>
-
-      <p className="mt-3 text-2xl font-bold text-slate-900">
-        {value}
-      </p>
+      )}
     </div>
-  );
-}
-
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="block text-sm font-medium text-slate-700">
-      {label}
-      <div className="mt-2">{children}</div>
-    </label>
   );
 }

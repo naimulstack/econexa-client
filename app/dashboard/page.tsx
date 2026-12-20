@@ -183,6 +183,7 @@ function getStatusStyle(status?: string) {
   const styles: Record<string, string> = {
     REQUESTED: "bg-blue-100 text-blue-700",
     APPROVED: "bg-green-100 text-green-700",
+    PICKUP_ASSIGNED: "bg-purple-100 text-purple-700",
     REJECTED: "bg-red-100 text-red-700",
     SCHEDULED: "bg-violet-100 text-violet-700",
     COLLECTED: "bg-teal-100 text-teal-700",

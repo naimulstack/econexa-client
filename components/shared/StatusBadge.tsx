@@ -10,6 +10,7 @@ type StatusValue = RequestStatus | PaymentStatus | ProcessingStatus;
 const STATUS_VARIANTS: Record<StatusValue, BadgeProps["variant"]> = {
   REQUESTED: "warning",
   APPROVED: "secondary",
+  PICKUP_ASSIGNED: "purple",
   SCHEDULED: "secondary",
   COLLECTED: "teal",
   AWAITING_PAYMENT: "warning",
