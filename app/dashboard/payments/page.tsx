@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { PayNowButton } from "@/components/shared/PayNowButton";
 import { getAuthToken } from "@/lib/auth-client";
 import {
   getMyRequests,
@@ -221,9 +222,9 @@ export default function PaymentsPage() {
       </div>
 
       <div className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-800">
-        Online payment checkout is not connected yet. Pickup fees shown here are
-        calculated from your request details; payment status will update once
-        the payment gateway is enabled.
+        Secure online payments are processed through SSLCommerz. Pay the final
+        bill after waste collection and your request will be verified
+        server-side before it is marked paid.
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
@@ -268,6 +269,9 @@ export default function PaymentsPage() {
                   <th className="px-5 py-4 font-semibold text-right">
                     Details
                   </th>
+                  <th className="px-5 py-4 font-semibold text-right">
+                    Payment
+                  </th>
                 </tr>
               </thead>
 
@@ -297,6 +301,23 @@ export default function PaymentsPage() {
                         View
                         <ArrowRight size={14} />
                       </Link>
+                    </td>
+                    <td className="px-5 py-4 text-right">
+                      {request.status === "AWAITING_PAYMENT" &&
+                      request.paymentStatus === "PENDING" &&
+                      getPayableAmount(request) > 0 ? (
+                        <PayNowButton
+                          requestId={request._id}
+                          amount={getPayableAmount(request)}
+                          className="px-3 py-1.5 text-xs"
+                        />
+                      ) : (
+                        <span className="text-xs text-slate-400">
+                          {request.paymentStatus === "PAID"
+                            ? "Paid"
+                            : "Not available"}
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { PayNowButton } from "@/components/shared/PayNowButton";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { getAuthToken } from "@/lib/auth-client";
 import {
@@ -48,6 +49,12 @@ function formatDate(value?: string) {
 function getAreaLabel(area: CollectionRequestRecord["areaId"]) {
   if (typeof area === "string") return "—";
   return area?.name ? `${area.name}${area.city ? `, ${area.city}` : ""}` : "—";
+}
+
+function getPayableAmount(request: CollectionRequestRecord) {
+  return Number(request.finalFee || 0) > 0
+    ? Number(request.finalFee)
+    : Number(request.estimatedFee || 0);
 }
 
 async function fetchMyRequests() {
@@ -291,6 +298,15 @@ export default function MyRequestsPage() {
               (sum, item) => sum + item.estimatedWeightKg,
               0,
             );
+            const totalActualWeight = request.items.reduce(
+              (sum, item) => sum + Number(item.actualWeightKg || 0),
+              0,
+            );
+            const payableAmount = getPayableAmount(request);
+            const canPayNow =
+              request.status === "AWAITING_PAYMENT" &&
+              request.paymentStatus === "PENDING" &&
+              payableAmount > 0;
             const canCancel = CANCELLABLE_STATUSES.includes(request.status);
 
             return (
@@ -375,18 +391,26 @@ export default function MyRequestsPage() {
                     <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4">
                       <div>
                         <p className="text-xs text-slate-500">
-                          Estimated Weight
+                          {totalActualWeight > 0
+                            ? "Actual Weight"
+                            : "Estimated Weight"}
                         </p>
                         <p className="mt-1 font-bold text-slate-800">
-                          {totalWeight.toFixed(1)} kg
+                          {(totalActualWeight > 0
+                            ? totalActualWeight
+                            : totalWeight
+                          ).toFixed(1)}{" "}
+                          kg
                         </p>
                       </div>
                       <div>
                         <p className="text-xs text-slate-500">
-                          Estimated Fee
+                          {Number(request.finalFee || 0) > 0
+                            ? "Final Payable"
+                            : "Estimated Fee"}
                         </p>
                         <p className="mt-1 font-bold text-green-700">
-                          ৳{request.estimatedFee.toFixed(2)}
+                          ৳{payableAmount.toFixed(2)}
                         </p>
                       </div>
                     </div>
@@ -414,7 +438,12 @@ export default function MyRequestsPage() {
                     <ArrowRight size={16} />
                   </Link>
 
-                  {canCancel ? (
+                  {canPayNow ? (
+                    <PayNowButton
+                      requestId={request._id}
+                      amount={payableAmount}
+                    />
+                  ) : canCancel ? (
                     <button
                       type="button"
                       onClick={() => setCancelTarget(request)}

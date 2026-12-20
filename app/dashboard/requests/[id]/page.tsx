@@ -8,7 +8,9 @@ import {
   AlertCircle,
   ArrowLeft,
   CalendarDays,
+  CheckCircle2,
   Clock,
+  CreditCard,
   Loader2,
   MapPin,
   Package,
@@ -17,8 +19,13 @@ import {
 } from "lucide-react";
 
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { PayNowButton } from "@/components/shared/PayNowButton";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { getAuthToken } from "@/lib/auth-client";
+import {
+  getPaymentForRequest,
+  type PaymentRecord,
+} from "@/lib/api/payments";
 import {
   cancelRequest,
   getRequestById,
@@ -64,6 +71,12 @@ function formatMoney(value?: number) {
   })}`;
 }
 
+function getPayableAmount(request: CollectionRequestRecord) {
+  return Number(request.finalFee || 0) > 0
+    ? Number(request.finalFee)
+    : Number(request.estimatedFee || 0);
+}
+
 function getAreaLabel(area: CollectionRequestRecord["areaId"]) {
   if (typeof area === "string") return "—";
   return area?.name ? `${area.name}${area.city ? `, ${area.city}` : ""}` : "—";
@@ -75,10 +88,33 @@ export default function RequestDetailsPage() {
   const requestId = String(params.id ?? "");
 
   const [request, setRequest] = useState<CollectionRequestRecord | null>(null);
+  const [payment, setPayment] = useState<PaymentRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
+
+  // Show a one-time message when the customer returns from the gateway.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paymentResult = params.get("payment");
+
+    if (!paymentResult) return;
+
+    if (paymentResult === "success") {
+      toast.success("Payment successful. Thank you for choosing EcoNexa!");
+    } else if (paymentResult === "cancelled") {
+      toast.info("Payment was cancelled. You can try again whenever you're ready.");
+    } else {
+      toast.error("Payment was not completed. Please try again.");
+    }
+
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname,
+    );
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -97,6 +133,17 @@ export default function RequestDetailsPage() {
         const data = await getRequestById(requestId, token);
         if (active) {
           setRequest(data);
+        }
+
+        if (data.paymentStatus === "PAID") {
+          try {
+            const paymentData = await getPaymentForRequest(data._id);
+            if (active) {
+              setPayment(paymentData);
+            }
+          } catch {
+            // Payment details are supplementary; the request still renders.
+          }
         }
       } catch (err) {
         if (active) {
@@ -189,6 +236,17 @@ export default function RequestDetailsPage() {
     0,
   );
   const canCancel = CANCELLABLE_STATUSES.includes(request.status);
+  const payableAmount = getPayableAmount(request);
+  const canPayNow =
+    request.status === "AWAITING_PAYMENT" &&
+    request.paymentStatus === "PENDING" &&
+    payableAmount > 0;
+  const paymentCompleted =
+    request.paymentStatus === "PAID" ||
+    request.status === "PAID" ||
+    request.status === "COMPLETED";
+  const paidAmount = payment?.amount ?? payableAmount;
+  const paidAt = payment?.paidAt ?? request.updatedAt;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-10">
@@ -221,6 +279,159 @@ export default function RequestDetailsPage() {
           <AlertCircle size={18} />
           {error}
         </div>
+      )}
+
+      {(canPayNow || paymentCompleted) && (
+        <section
+          className={
+            paymentCompleted
+              ? "rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 shadow-sm"
+              : "rounded-2xl border border-amber-200 bg-amber-50/70 p-5 shadow-sm"
+          }
+        >
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="flex items-center gap-2 text-base font-bold text-slate-800">
+                  {paymentCompleted ? (
+                    <CheckCircle2 size={19} className="text-emerald-600" />
+                  ) : (
+                    <CreditCard size={19} className="text-amber-600" />
+                  )}
+                  {paymentCompleted ? "Payment Receipt" : "Payment Due"}
+                </h2>
+                <StatusBadge
+                  status={paymentCompleted ? "PAID" : "PENDING"}
+                />
+                {!paymentCompleted && (
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                    Payment Pending
+                  </span>
+                )}
+                {paymentCompleted && (
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                    Payment Successful
+                  </span>
+                )}
+              </div>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+                {paymentCompleted
+                  ? "Your payment has been verified successfully. Thank you for keeping waste recycling on track."
+                  : "Waste collection is complete and your final bill is ready. Pay securely through the EcoNexa payment gateway."}
+              </p>
+            </div>
+
+            {canPayNow && (
+              <PayNowButton
+                requestId={request._id}
+                amount={payableAmount}
+                className="shrink-0"
+              />
+            )}
+          </div>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-white/70 bg-white/80 p-4">
+              <p className="text-xs font-medium text-slate-500">Request ID</p>
+              <p className="mt-1 font-bold text-green-800">
+                {request.requestNumber}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-white/70 bg-white/80 p-4">
+              <p className="text-xs font-medium text-slate-500">
+                Actual Collected Weight
+              </p>
+              <p className="mt-1 font-bold text-slate-800">
+                {totalActualWeight.toFixed(2)} kg
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-white/70 bg-white/80 p-4">
+              <p className="text-xs font-medium text-slate-500">
+                Final Payable Amount
+              </p>
+              <p className="mt-1 font-bold text-green-700">
+                {formatMoney(payableAmount)}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-white/70 bg-white/80 p-4">
+              <p className="text-xs font-medium text-slate-500">
+                {paymentCompleted ? "Paid Amount" : "Payment Status"}
+              </p>
+              <p className="mt-1 font-bold text-slate-800">
+                {paymentCompleted ? formatMoney(paidAmount) : "Awaiting Payment"}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 overflow-hidden rounded-xl border border-slate-200/80 bg-white">
+            <div className="border-b border-slate-100 px-4 py-2.5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Waste Categories &amp; Pricing
+              </p>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {request.items.map((item) => {
+                const actualWeight = Number(item.actualWeightKg || 0);
+                const itemFee =
+                  Number(item.itemFinalFee || 0) > 0
+                    ? Number(item.itemFinalFee)
+                    : actualWeight * Number(item.unitPriceSnapshot || 0);
+
+                return (
+                  <div
+                    key={item.categoryId}
+                    className="flex flex-col justify-between gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center"
+                  >
+                    <div>
+                      <p className="font-semibold text-slate-800">
+                        {item.categoryNameSnapshot}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {actualWeight.toFixed(2)} kg ×{" "}
+                        {formatMoney(Number(item.unitPriceSnapshot || 0))}/kg
+                      </p>
+                    </div>
+                    <p className="font-semibold text-green-700">
+                      {formatMoney(itemFee)}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {paymentCompleted && (
+            <div className="mt-4 grid gap-3 rounded-xl border border-emerald-200 bg-white p-4 text-sm sm:grid-cols-3">
+              <div>
+                <p className="text-xs font-medium text-slate-500">
+                  Transaction ID
+                </p>
+                <p className="mt-1 break-all font-semibold text-slate-800">
+                  {payment?.tranId ?? "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-slate-500">
+                  Payment Date
+                </p>
+                <p className="mt-1 font-semibold text-slate-800">
+                  {formatDateTime(paidAt)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-slate-500">
+                  Paid Amount
+                </p>
+                <p className="mt-1 font-semibold text-emerald-700">
+                  {formatMoney(paidAmount)}
+                </p>
+              </div>
+            </div>
+          )}
+        </section>
       )}
 
       <div className="grid gap-5 md:grid-cols-2">

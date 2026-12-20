@@ -692,7 +692,7 @@ export default function AdminOperatorsPage() {
                   <option key={area._id} value={area._id}>
                     {area.name} — {area.city}
                   </option>
-cd                ))}
+                ))}
               </Select>
               <p className="mt-1.5 text-xs text-[#64748B]">
                 Required for automatic pickup-request assignment in this area.
