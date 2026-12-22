@@ -11,7 +11,8 @@ import { Loader2 } from "lucide-react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
+import { authClient, signInWithGoogle } from "@/lib/auth-client";
+import { GoogleIcon } from "@/components/shared/GoogleIcon";
 
 const registerSchema = z
   .object({
@@ -31,6 +32,27 @@ type RegisterFormValues = z.infer<typeof registerSchema>;
 export default function RegisterPage() {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  const handleGoogleSignUp = async () => {
+    setServerError(null);
+    setGoogleLoading(true);
+    try {
+      const { error } = await signInWithGoogle();
+      if (error) {
+        const msg = error.message ?? "Google sign-up is currently unavailable";
+        setServerError(msg);
+        toast.error(msg);
+        setGoogleLoading(false);
+      }
+      // On success the Better Auth client redirects the browser to Google.
+    } catch {
+      const msg = "Google sign-up is currently unavailable";
+      setServerError(msg);
+      toast.error(msg);
+      setGoogleLoading(false);
+    }
+  };
 
   const {
     register,
@@ -171,6 +193,32 @@ export default function RegisterPage() {
             )}
           </Button>
         </form>
+
+        <div className="my-4 flex items-center gap-3">
+          <div className="h-px flex-1 bg-[#E2E8F0]" />
+          <span className="text-xs text-[#64748B]">OR</span>
+          <div className="h-px flex-1 bg-[#E2E8F0]" />
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          disabled={googleLoading}
+          onClick={() => void handleGoogleSignUp()}
+          className="w-full border-[#E2E8F0] text-[#1E293B] hover:bg-[#F0FDF4]"
+        >
+          {googleLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Redirecting to Google...
+            </>
+          ) : (
+            <>
+              <GoogleIcon className="mr-2" />
+              Continue with Google
+            </>
+          )}
+        </Button>
 
         <p className="mt-6 text-center text-sm text-[#475569]">
           Already have an account?{" "}

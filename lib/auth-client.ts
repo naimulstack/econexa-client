@@ -12,6 +12,25 @@ export const authClient = createAuthClient({
 
 export const { signIn, signUp, signOut, useSession } = authClient;
 
+/**
+ * Start Google OAuth via the Better Auth server (NEXT_PUBLIC_BETTER_AUTH_URL).
+ * The server must have GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET configured
+ * (see econexa-server/.env) with redirect URI:
+ *   {BETTER_AUTH_URL}/api/auth/callback/google
+ * On success the Better Auth client auto-redirects the browser to Google;
+ * callers only need to handle the returned `error`.
+ */
+export async function signInWithGoogle() {
+  const appUrl = (
+    process.env.NEXT_PUBLIC_APP_URL ??
+    (typeof window !== "undefined" ? window.location.origin : "")
+  ).replace(/\/$/, "");
+  return authClient.signIn.social({
+    provider: "google",
+    callbackURL: appUrl ? `${appUrl}/dashboard` : "/dashboard",
+  });
+}
+
 export async function getAuthToken(): Promise<string | null> {
   try {
     const { data, error } = await authClient.token();

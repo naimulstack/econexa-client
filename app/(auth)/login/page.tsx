@@ -16,7 +16,9 @@ import {
   authClient,
   getAuthToken,
   getDashboardPath,
+  signInWithGoogle,
 } from "@/lib/auth-client";
+import { GoogleIcon } from "@/components/shared/GoogleIcon";
 import type { UserProfileData } from "@/hooks/useAuth";
 
 const loginSchema = z.object({
@@ -100,14 +102,18 @@ export default function LoginPage() {
     setServerError(null);
     setGoogleLoading(true);
     try {
-      const appUrl =
-        process.env.NEXT_PUBLIC_APP_URL ?? window.location.origin;
-      await authClient.signIn.social({
-        provider: "google",
-        callbackURL: `${appUrl}/dashboard`,
-      });
+      const { error } = await signInWithGoogle();
+      if (error) {
+        const msg = error.message ?? "Google sign-in is currently unavailable";
+        setServerError(msg);
+        toast.error(msg);
+        setGoogleLoading(false);
+      }
+      // On success the Better Auth client redirects the browser to Google.
     } catch {
-      setServerError("Google sign-in is currently unavailable");
+      const msg = "Google sign-in is currently unavailable";
+      setServerError(msg);
+      toast.error(msg);
       setGoogleLoading(false);
     }
   };
@@ -190,7 +196,17 @@ export default function LoginPage() {
           onClick={() => void handleGoogleLogin()}
           className="w-full border-[#E2E8F0] text-[#1E293B] hover:bg-[#F0FDF4]"
         >
-          {googleLoading ? "Redirecting..." : "Continue with Google"}
+          {googleLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Redirecting to Google...
+            </>
+          ) : (
+            <>
+              <GoogleIcon className="mr-2" />
+              Continue with Google
+            </>
+          )}
         </Button>
 
         <p className="mt-6 text-center text-sm text-[#475569]">

@@ -58,6 +58,30 @@ export interface CenterListResponse {
   meta: PaginationMeta;
 }
 
+interface RawPaginationMeta {
+  page?: number;
+  limit?: number;
+  total?: number;
+  totalPages?: number;
+  totalPage?: number;
+}
+
+function normalizePaginationMeta(
+  meta: RawPaginationMeta | undefined,
+  itemCount: number,
+): PaginationMeta {
+  const page = Math.max(1, Number(meta?.page) || 1);
+  const limit = Math.max(1, Number(meta?.limit) || itemCount || 10);
+  const total = Math.max(0, Number(meta?.total ?? itemCount) || 0);
+  const rawTotalPages = meta?.totalPages ?? meta?.totalPage;
+  const totalPages =
+    rawTotalPages !== undefined && Number.isFinite(Number(rawTotalPages))
+      ? Math.max(0, Number(rawTotalPages))
+      : Math.ceil(total / limit);
+
+  return { page, limit, total, totalPages };
+}
+
 async function requireToken(): Promise<string> {
   const token = await getAuthToken();
   if (!token) {
@@ -86,24 +110,22 @@ export const getAllRecyclingCenters = async (
   if (Array.isArray(res.data)) {
     return {
       items: res.data,
-      meta: res.meta ?? {
-        page: 1,
-        limit: res.data.length || 10,
-        total: res.data.length,
-        totalPages: 1,
-      },
+      meta: normalizePaginationMeta(
+        { ...(res.meta as RawPaginationMeta | undefined), page: 1, total: res.data.length },
+        res.data.length,
+      ),
     };
   }
 
+  const items = res.data?.items ?? [];
+
   return {
-    items: res.data?.items ?? [],
-    meta: res.data?.meta ??
-      res.meta ?? {
-        page: 1,
-        limit: 10,
-        total: 0,
-        totalPages: 1,
-      },
+    items,
+    meta: normalizePaginationMeta(
+      (res.data?.meta as RawPaginationMeta | undefined) ??
+        (res.meta as RawPaginationMeta | undefined),
+      items.length,
+    ),
   };
 };
 
