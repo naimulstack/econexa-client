@@ -1,9 +1,9 @@
 
-"use client";
+"use client"
 
-import Image from "next/image";
-import Link from "next/link";
-import { motion } from "framer-motion";
+import Image from "next/image"
+import Link from "next/link"
+import { motion } from "framer-motion"
 import {
   Truck,
   Recycle,
@@ -15,7 +15,8 @@ import {
   CalendarCheck,
   ShieldCheck,
   Scale,
-} from "lucide-react";
+} from "lucide-react"
+import { useSession } from "@/lib/auth-client"
 
 const services = [
   {
@@ -24,14 +25,15 @@ const services = [
     description:
       "Schedule convenient waste pickups from your home or business through an organized collection process.",
     image:
-      "https://images.unsplash.com/photo-1605600659873-d808a13e4d9a",
+      "https://plus.unsplash.com/premium_photo-1661963024527-c855211ad31d",
     features: [
       "Easy online pickup requests",
       "Preferred pickup scheduling",
       "Request status tracking",
       "Dedicated collection operators",
     ],
-    color: "bg-green-100 text-green-600 dark:bg-green-500/10 dark:text-green-400",
+    color:
+      "bg-green-100 text-green-600 dark:bg-green-500/10 dark:text-green-400",
   },
   {
     icon: Recycle,
@@ -46,7 +48,8 @@ const services = [
       "Recycling progress tracking",
       "Responsible waste processing",
     ],
-    color: "bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400",
+    color:
+      "bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400",
   },
   {
     icon: BrainCircuit,
@@ -61,7 +64,8 @@ const services = [
       "Waste reduction suggestions",
       "Eco-friendly guidance",
     ],
-    color: "bg-purple-100 text-purple-600 dark:bg-purple-500/10 dark:text-purple-400",
+    color:
+      "bg-purple-100 text-purple-600 dark:bg-purple-500/10 dark:text-purple-400",
   },
   {
     icon: GraduationCap,
@@ -76,9 +80,10 @@ const services = [
       "Composting awareness",
       "Sustainable lifestyle guidance",
     ],
-    color: "bg-teal-100 text-teal-600 dark:bg-teal-500/10 dark:text-teal-400",
+    color:
+      "bg-teal-100 text-teal-600 dark:bg-teal-500/10 dark:text-teal-400",
   },
-];
+]
 
 const steps = [
   {
@@ -101,7 +106,7 @@ const steps = [
     title: "Recycling",
     description: "Complete payment and recycling processing.",
   },
-];
+]
 
 const fadeUp = {
   hidden: { opacity: 0, y: 35 },
@@ -110,12 +115,31 @@ const fadeUp = {
     y: 0,
     transition: { duration: 0.6 },
   },
-};
+}
 
 export default function ServicesPage() {
+  const { data: session, isPending } = useSession()
+
+  const ctaHref = isPending
+    ? "#"
+    : session
+      ? "/dashboard/request-pickup"
+      : "/login"
+
+  const ctaLabel = isPending
+    ? "Please wait..."
+    : session
+      ? "Request Pickup"
+      : "Get Started"
+
+  const handleCtaClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (isPending) {
+      e.preventDefault()
+    }
+  }
+
   return (
     <main className="overflow-hidden bg-white dark:bg-slate-950">
-
       {/* HERO */}
       <section className="relative flex min-h-[580px] items-center">
         <Image
@@ -141,24 +165,25 @@ export default function ServicesPage() {
               EcoNexa Services
             </span>
 
-            <h1 className="mt-7 text-4xl font-extrabold leading-tight text-white sm:text-5xl lg:text-7xl">
+            <h1 className="mt-7 text-4xl leading-tight font-extrabold text-white sm:text-5xl lg:text-7xl">
               Smarter Services for a{" "}
-              <span className="text-green-400">
-                Cleaner Planet
-              </span>
+              <span className="text-green-400">Cleaner Planet</span>
             </h1>
 
             <p className="mt-6 max-w-2xl text-lg leading-8 text-green-50">
-              Discover smarter waste collection, recycling management
-              and AI-powered guidance designed to make sustainable
-              living easier.
+              Discover smarter waste collection, recycling management and
+              AI-powered guidance designed to make sustainable living easier.
             </p>
 
             <Link
-              href="/register"
-              className="mt-9 inline-flex items-center gap-2 rounded-xl bg-green-500 px-7 py-4 font-bold text-white transition hover:bg-green-600"
+              href={ctaHref}
+              onClick={handleCtaClick}
+              aria-disabled={isPending}
+              className={`mt-9 inline-flex items-center gap-2 rounded-xl bg-green-500 px-7 py-4 font-bold text-white transition hover:bg-green-600 ${
+                isPending ? "cursor-not-allowed opacity-70" : ""
+              }`}
             >
-              Get Started
+              {ctaLabel}
               <ArrowRight size={19} />
             </Link>
           </motion.div>
@@ -168,7 +193,6 @@ export default function ServicesPage() {
       {/* SERVICES */}
       <section className="px-4 py-24 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-
           <motion.div
             variants={fadeUp}
             initial="hidden"
@@ -176,23 +200,23 @@ export default function ServicesPage() {
             viewport={{ once: true }}
             className="mx-auto max-w-2xl text-center"
           >
-            <span className="font-bold uppercase tracking-widest text-green-600 dark:text-green-400">
+            <span className="font-bold tracking-widest text-green-600 uppercase dark:text-green-400">
               What We Do
             </span>
 
-            <h2 className="mt-4 text-3xl font-extrabold text-green-950 dark:text-white sm:text-4xl">
+            <h2 className="mt-4 text-3xl font-extrabold text-green-950 sm:text-4xl dark:text-white">
               Our Smart Eco Services
             </h2>
 
             <p className="mt-4 leading-7 text-slate-600 dark:text-slate-400">
-              Explore our solutions for a more organized and
-              environmentally responsible future.
+              Explore our solutions for a more organized and environmentally
+              responsible future.
             </p>
           </motion.div>
 
           <div className="mt-14 grid gap-8 md:grid-cols-2">
             {services.map((service, index) => {
-              const Icon = service.icon;
+              const Icon = service.icon
 
               return (
                 <motion.article
@@ -215,7 +239,9 @@ export default function ServicesPage() {
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
-                    <div className="absolute bottom-5 left-6 flex h-14 w-14 items-center justify-center rounded-xl bg-white text-green-600 shadow-lg dark:bg-slate-900 dark:text-green-400">
+                    <div
+                      className={`absolute bottom-5 left-6 flex h-14 w-14 items-center justify-center rounded-xl shadow-lg dark:bg-slate-900 ${service.color}`}
+                    >
                       <Icon size={28} />
                     </div>
                   </div>
@@ -245,38 +271,40 @@ export default function ServicesPage() {
                     </div>
 
                     <Link
-                      href="/register"
-                      className="mt-7 inline-flex items-center gap-2 font-bold text-green-600 transition hover:gap-3 dark:text-green-400"
+                      href={ctaHref}
+                      onClick={handleCtaClick}
+                      aria-disabled={isPending}
+                      className={`mt-7 inline-flex items-center gap-2 font-bold text-green-600 transition hover:gap-3 dark:text-green-400 ${
+                        isPending ? "cursor-not-allowed opacity-70" : ""
+                      }`}
                     >
-                      Get Started
+                      {ctaLabel}
                       <ArrowRight size={18} />
                     </Link>
                   </div>
                 </motion.article>
-              );
+              )
             })}
           </div>
-
         </div>
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="bg-green-50/70 px-4 py-24 dark:bg-slate-900/60 sm:px-6 lg:px-8">
+      <section className="bg-green-50/70 px-4 py-24 sm:px-6 lg:px-8 dark:bg-slate-900/60">
         <div className="mx-auto max-w-7xl">
-
           <div className="mx-auto max-w-2xl text-center">
-            <span className="font-bold uppercase tracking-widest text-green-600 dark:text-green-400">
+            <span className="font-bold tracking-widest text-green-600 uppercase dark:text-green-400">
               Simple Process
             </span>
 
-            <h2 className="mt-4 text-3xl font-extrabold text-green-950 dark:text-white sm:text-4xl">
+            <h2 className="mt-4 text-3xl font-extrabold text-green-950 sm:text-4xl dark:text-white">
               How Our Services Work
             </h2>
           </div>
 
           <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, index) => {
-              const Icon = step.icon;
+              const Icon = step.icon
 
               return (
                 <motion.div
@@ -291,7 +319,7 @@ export default function ServicesPage() {
                   <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-green-600 text-white shadow-lg">
                     <Icon size={32} />
 
-                    <span className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+                    <span className="absolute -top-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
                       0{index + 1}
                     </span>
                   </div>
@@ -304,7 +332,7 @@ export default function ServicesPage() {
                     {step.description}
                   </p>
                 </motion.div>
-              );
+              )
             })}
           </div>
         </div>
@@ -334,21 +362,25 @@ export default function ServicesPage() {
             </h2>
 
             <p className="mx-auto mt-5 max-w-2xl leading-8 text-green-100">
-              Join EcoNexa and take your first step toward
-              smarter waste collection and responsible recycling.
+              Join EcoNexa and take your first step toward smarter waste
+              collection and responsible recycling.
             </p>
 
             <Link
-              href="/register"
-              className="mt-8 inline-flex items-center gap-2 rounded-xl bg-green-500 px-7 py-4 font-bold text-white transition hover:bg-green-600"
+              href={ctaHref}
+              onClick={handleCtaClick}
+              aria-disabled={isPending}
+              className={`mt-8 inline-flex items-center gap-2 rounded-xl bg-green-500 px-7 py-4 font-bold text-white transition hover:bg-green-600 ${
+                isPending ? "cursor-not-allowed opacity-70" : ""
+              }`}
             >
-              Join EcoNexa
+              {session ? "Request Pickup" : "Join EcoNexa"}
+              {isPending ? "Please wait..." : ""}
               <ArrowRight size={19} />
             </Link>
           </div>
         </motion.div>
       </section>
-
     </main>
-  );
+  )
 }

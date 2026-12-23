@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiClient } from "@/lib/apiClient";
-import { authClient, getAuthToken } from "@/lib/auth-client";
+import { authClient, getAuthToken, signOut } from "@/lib/auth-client";
 import type { UserRole } from "@/lib/types";
 
 export interface UserProfileData {
@@ -130,7 +130,7 @@ export function useAuth() {
   }, [fetchProfile, sessionUserId]);
 
   const logout = useCallback(async () => {
-    await authClient.signOut();
+    await signOut();
     setUserProfile(null);
     setToken(null);
     setResolvedUserId(null);

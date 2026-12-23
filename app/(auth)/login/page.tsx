@@ -167,6 +167,15 @@ export default function LoginPage() {
             )}
           </div>
 
+          <div className="text-right">
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-[#16A34A] transition-colors hover:text-[#15803D] hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+
           <Button
             type="submit"
             disabled={isSubmitting}
