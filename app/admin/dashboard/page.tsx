@@ -49,6 +49,7 @@ import {
   TableSkeleton,
 } from "@/components/shared/PageLoader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { useChartTheme } from "@/components/shared/useChartTheme";
 import { useAuth } from "@/hooks/useAuth";
 import { apiClient } from "@/lib/apiClient";
 import { getAuthToken } from "@/lib/auth-client";
@@ -110,6 +111,7 @@ const itemVariants = {
 };
 
 export default function AdminDashboardPage() {
+  const chart = useChartTheme();
   const { userProfile } = useAuth();
   const [data, setData] = useState<AdminAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -178,55 +180,55 @@ export default function AdminDashboardPage() {
           label: "Total Customers",
           value: summary.totalCustomers.toLocaleString(),
           icon: Users,
-          accent: "bg-[#DCFCE7] text-[#16A34A]",
+          accent: "bg-[#DCFCE7] text-[#16A34A] dark:bg-green-900/50 dark:text-green-400",
         },
         {
           label: "Total Operators",
           value: summary.totalOperators.toLocaleString(),
           icon: Truck,
-          accent: "bg-[#DBEAFE] text-[#2563EB]",
+          accent: "bg-[#DBEAFE] text-[#2563EB] dark:text-blue-400 dark:bg-blue-900/40",
         },
         {
           label: "Total Requests",
           value: summary.totalRequests.toLocaleString(),
           icon: ClipboardList,
-          accent: "bg-emerald-100 text-[#14532D]",
+          accent: "bg-emerald-100 text-[#14532D] dark:bg-emerald-900/50 dark:text-green-200",
         },
         {
           label: "Pending Requests",
           value: summary.pendingRequests.toLocaleString(),
           icon: Clock,
-          accent: "bg-amber-100 text-amber-700",
+          accent: "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300",
         },
         {
           label: "Scheduled Pickups",
           value: summary.scheduledPickups.toLocaleString(),
           icon: CalendarClock,
-          accent: "bg-blue-100 text-[#2563EB]",
+          accent: "bg-blue-100 text-[#2563EB] dark:text-blue-400 dark:bg-blue-900/50",
         },
         {
           label: "Completed Requests",
           value: summary.completedRequests.toLocaleString(),
           icon: CheckCircle2,
-          accent: "bg-[#DCFCE7] text-[#16A34A]",
+          accent: "bg-[#DCFCE7] text-[#16A34A] dark:bg-green-900/50 dark:text-green-400",
         },
         {
           label: "Total Waste Collected",
           value: `${summary.totalWasteCollected.toFixed(1)} kg`,
           icon: Scale,
-          accent: "bg-teal-100 text-[#0D9488]",
+          accent: "bg-teal-100 text-[#0D9488] dark:text-teal-400 dark:bg-teal-900/50",
         },
         {
           label: "Total Recycled Waste",
           value: `${summary.totalRecycledWaste.toFixed(1)} kg`,
           icon: Recycle,
-          accent: "bg-[#DCFCE7] text-[#15803D]",
+          accent: "bg-[#DCFCE7] text-[#15803D] dark:bg-green-900/50 dark:text-green-400",
         },
         {
           label: "Total Revenue",
           value: `৳${summary.totalRevenue.toLocaleString()}`,
           icon: DollarSign,
-          accent: "bg-purple-100 text-[#8B5CF6]",
+          accent: "bg-purple-100 text-[#8B5CF6] dark:text-violet-400 dark:bg-purple-900/50",
         },
       ]
     : [];
@@ -264,7 +266,7 @@ export default function AdminDashboardPage() {
               Refresh
             </Button>
             <Link href="/admin/requests">
-              <Button className="bg-white text-[#14532D] hover:bg-emerald-50">
+              <Button className="bg-white text-[#14532D] hover:bg-emerald-50 dark:bg-slate-900 dark:text-green-200 dark:hover:bg-emerald-950/40">
                 Manage Requests
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
@@ -291,9 +293,9 @@ export default function AdminDashboardPage() {
             <Link
               key={link.href}
               href={link.href}
-              className="group flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3.5 text-sm font-medium text-[#1E293B] transition hover:-translate-y-0.5 hover:border-[#16A34A]/40 hover:shadow-sm"
+              className="group flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3.5 text-sm font-medium text-[#1E293B] transition hover:-translate-y-0.5 hover:border-[#16A34A]/40 hover:shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F0FDF4] text-[#16A34A] transition group-hover:bg-[#16A34A] group-hover:text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F0FDF4] text-[#16A34A] transition group-hover:bg-[#16A34A] group-hover:text-white dark:bg-green-950/40 dark:text-green-400">
                 <Icon className="h-4 w-4" />
               </div>
               <span>{link.label}</span>
@@ -335,10 +337,10 @@ export default function AdminDashboardPage() {
                   <Card className="h-full transition-shadow hover:shadow-md">
                     <CardContent className="flex items-center justify-between p-5">
                       <div>
-                        <p className="text-xs font-medium uppercase tracking-wide text-[#64748B]">
+                        <p className="text-xs font-medium uppercase tracking-wide text-[#64748B] dark:text-slate-400">
                           {card.label}
                         </p>
-                        <p className="mt-2 text-2xl font-bold text-[#14532D]">
+                        <p className="mt-2 text-2xl font-bold text-[#14532D] dark:text-green-200">
                           {card.value}
                         </p>
                       </div>
@@ -392,10 +394,10 @@ export default function AdminDashboardPage() {
                           />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis dataKey="month" fontSize={12} />
-                      <YAxis allowDecimals={false} fontSize={12} />
-                      <Tooltip />
+                      <CartesianGrid strokeDasharray="3 3" stroke={chart.gridStroke} />
+                      <XAxis dataKey="month" tick={{ fontSize: 12, fill: chart.tickFill }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: chart.tickFill }} />
+                      <Tooltip contentStyle={chart.tooltipContentStyle} labelStyle={chart.tooltipLabelStyle} itemStyle={chart.tooltipItemStyle} />
                       <Area
                         type="monotone"
                         dataKey="requests"
@@ -425,10 +427,10 @@ export default function AdminDashboardPage() {
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.charts.monthlyRevenue}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis dataKey="month" fontSize={12} />
-                      <YAxis fontSize={12} />
-                      <Tooltip />
+                      <CartesianGrid strokeDasharray="3 3" stroke={chart.gridStroke} />
+                      <XAxis dataKey="month" tick={{ fontSize: 12, fill: chart.tickFill }} />
+                      <YAxis tick={{ fontSize: 12, fill: chart.tickFill }} />
+                      <Tooltip contentStyle={chart.tooltipContentStyle} labelStyle={chart.tooltipLabelStyle} itemStyle={chart.tooltipItemStyle} />
                       <Bar
                         dataKey="revenue"
                         fill="#2563EB"
@@ -460,15 +462,15 @@ export default function AdminDashboardPage() {
                       data={data.charts.categoryDistribution}
                       layout="vertical"
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis type="number" fontSize={12} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={chart.gridStroke} />
+                      <XAxis type="number" tick={{ fontSize: 12, fill: chart.tickFill }} />
                       <YAxis
                         dataKey="name"
                         type="category"
                         width={90}
-                        fontSize={12}
+                        tick={{ fontSize: 12, fill: chart.tickFill }}
                       />
-                      <Tooltip />
+                      <Tooltip contentStyle={chart.tooltipContentStyle} labelStyle={chart.tooltipLabelStyle} itemStyle={chart.tooltipItemStyle} />
                       <Bar dataKey="value" fill="#0D9488" radius={[0, 6, 6, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -503,8 +505,8 @@ export default function AdminDashboardPage() {
                         <Cell fill="#16A34A" />
                         <Cell fill="#94A3B8" />
                       </Pie>
-                      <Tooltip />
-                      <Legend />
+                      <Tooltip contentStyle={chart.tooltipContentStyle} labelStyle={chart.tooltipLabelStyle} itemStyle={chart.tooltipItemStyle} />
+                      <Legend wrapperStyle={chart.legendStyle} />
                     </PieChart>
                   </ResponsiveContainer>
                 )}
@@ -539,8 +541,8 @@ export default function AdminDashboardPage() {
                           />
                         ))}
                       </Pie>
-                      <Tooltip />
-                      <Legend />
+                      <Tooltip contentStyle={chart.tooltipContentStyle} labelStyle={chart.tooltipLabelStyle} itemStyle={chart.tooltipItemStyle} />
+                      <Legend wrapperStyle={chart.legendStyle} />
                     </PieChart>
                   </ResponsiveContainer>
                 )}
@@ -573,7 +575,7 @@ export default function AdminDashboardPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[640px] text-left text-sm">
                     <thead>
-                      <tr className="border-b border-[#E2E8F0] text-xs uppercase tracking-wider text-[#64748B]">
+                      <tr className="border-b border-[#E2E8F0] text-xs uppercase tracking-wider text-[#64748B] dark:border-slate-700 dark:text-slate-400">
                         <th className="py-3 pr-4 font-medium">Request #</th>
                         <th className="py-3 pr-4 font-medium">Customer</th>
                         <th className="py-3 pr-4 font-medium">Area</th>
@@ -582,22 +584,22 @@ export default function AdminDashboardPage() {
                         <th className="py-3 font-medium">Payment</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]">
+                    <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-700">
                       {data.recentRequests.map((req) => (
                         <tr
                           key={req._id}
-                          className="transition-colors hover:bg-[#F0FDF4]/60"
+                          className="transition-colors hover:bg-[#F0FDF4]/60 dark:hover:bg-green-950/40"
                         >
-                          <td className="py-3 pr-4 font-mono text-xs font-semibold text-[#14532D]">
+                          <td className="py-3 pr-4 font-mono text-xs font-semibold text-[#14532D] dark:text-green-200">
                             {req.requestNumber}
                           </td>
-                          <td className="py-3 pr-4 text-[#1E293B]">
+                          <td className="py-3 pr-4 text-[#1E293B] dark:text-slate-100">
                             {req.customerId?.name ?? "—"}
                           </td>
-                          <td className="py-3 pr-4 text-[#475569]">
+                          <td className="py-3 pr-4 text-[#475569] dark:text-slate-300">
                             {req.areaId?.name ?? "—"}
                           </td>
-                          <td className="py-3 pr-4 font-medium text-[#1E293B]">
+                          <td className="py-3 pr-4 font-medium text-[#1E293B] dark:text-slate-100">
                             ৳
                             {(req.finalFee > 0
                               ? req.finalFee

@@ -72,10 +72,10 @@ export default function OperatorCollectionsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#14532D]">
+          <h1 className="text-2xl font-bold text-[#14532D] dark:text-green-200">
             Active Collections
           </h1>
-          <p className="text-sm text-[#64748B]">
+          <p className="text-sm text-[#64748B] dark:text-slate-400">
             Scheduled pickups, collected waste, and paid requests ready for
             recycling.
           </p>
@@ -97,11 +97,11 @@ export default function OperatorCollectionsPage() {
       )}
 
       {!loading && !error && items.length > 0 && (
-        <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
+        <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white dark:border-slate-700 dark:bg-slate-900">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs uppercase text-[#64748B]">
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs uppercase text-[#64748B] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400">
                   <th className="px-5 py-3.5">Request #</th>
                   <th className="px-5 py-3.5">Customer</th>
                   <th className="px-5 py-3.5">Final Fee</th>
@@ -110,10 +110,10 @@ export default function OperatorCollectionsPage() {
                   <th className="px-5 py-3.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-700">
                 {items.map((req) => (
-                  <tr key={req._id} className="hover:bg-[#F0FDF4]/50">
-                    <td className="px-5 py-4 font-mono text-xs font-semibold text-[#14532D]">
+                  <tr key={req._id} className="hover:bg-[#F0FDF4]/50 dark:hover:bg-green-950/40">
+                    <td className="px-5 py-4 font-mono text-xs font-semibold text-[#14532D] dark:text-green-200">
                       {req.requestNumber}
                     </td>
                     <td className="px-5 py-4">{req.customerId?.name ?? "—"}</td>

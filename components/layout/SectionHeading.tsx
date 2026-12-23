@@ -20,7 +20,7 @@ export default function SectionHeading({
       transition={{ duration: 0.6 }}
       className="mx-auto mb-12 max-w-2xl text-center"
     >
-      <p className="mb-3 text-sm font-bold uppercase tracking-widest text-green-600">
+      <p className="mb-3 text-sm font-bold uppercase tracking-widest text-green-600 dark:text-green-400">
         {eyebrow}
       </p>
 

@@ -44,7 +44,7 @@ export default function AISection() {
 
               <Link
                 href="/services"
-                className="inline-flex items-center gap-3 rounded-xl bg-white px-6 py-3.5 font-bold text-indigo-700 transition hover:bg-indigo-50"
+                className="inline-flex items-center gap-3 rounded-xl bg-white px-6 py-3.5 font-bold text-indigo-700 transition hover:bg-indigo-50 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-indigo-950/40"
               >
                 Explore EcoNexa
                 <ArrowRight size={19} />
@@ -81,7 +81,7 @@ export default function AISection() {
                     Hello! How can I help you recycle smarter today?
                   </div>
 
-                  <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-none bg-white p-4 text-sm text-slate-700">
+                  <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-none bg-white p-4 text-sm text-slate-700 dark:bg-slate-900 dark:text-slate-200">
                     How should I dispose of plastic bottles?
                   </div>
 
@@ -98,7 +98,7 @@ export default function AISection() {
                 </div>
               </motion.div>
 
-              <div className="absolute -right-5 -top-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-green-400 text-green-950 shadow-xl">
+              <div className="absolute -right-5 -top-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-green-400 text-green-950 shadow-xl dark:text-green-100">
                 <Recycle size={28} />
               </div>
             </div>

@@ -60,10 +60,10 @@ export default function OperatorRecyclingCentersPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-[#14532D]">
+          <h1 className="text-2xl font-bold text-[#14532D] dark:text-green-200">
             Active Recycling Centers
           </h1>
-          <p className="text-sm text-[#64748B]">
+          <p className="text-sm text-[#64748B] dark:text-slate-400">
             Drop-off centers available for sorting and recycling collected
             waste.
           </p>
@@ -94,9 +94,9 @@ export default function OperatorRecyclingCentersPage() {
                   <Badge variant="default">Active</Badge>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-2.5 text-sm text-[#475569]">
+              <CardContent className="space-y-2.5 text-sm text-[#475569] dark:text-slate-300">
                 <div className="flex items-start gap-2">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A]" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A] dark:text-green-400" />
                   <span>
                     {center.address}
                     {center.areaId?.name ? ` (${center.areaId.name})` : ""}
@@ -104,7 +104,7 @@ export default function OperatorRecyclingCentersPage() {
                 </div>
                 {center.contactPhone && (
                   <div className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 shrink-0 text-[#2563EB]" />
+                    <Phone className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-blue-400" />
                     <span>{center.contactPhone}</span>
                   </div>
                 )}

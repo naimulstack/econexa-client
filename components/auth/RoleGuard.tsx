@@ -30,9 +30,9 @@ export function RoleGuard({ allowedRoles, children }: RoleGuardProps) {
 
   if (isLoading || !isAuthenticated || !userProfile) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
-        <div className="flex items-center gap-2 text-sm text-[#475569]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#16A34A]" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] dark:bg-slate-950">
+        <div className="flex items-center gap-2 text-sm text-[#475569] dark:text-slate-300">
+          <Loader2 className="h-5 w-5 animate-spin text-[#16A34A] dark:text-green-400" />
           <span>Verifying session...</span>
         </div>
       </div>

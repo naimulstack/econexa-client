@@ -36,7 +36,7 @@ const centerSchema = z.object({
   address: z.string().trim().min(1, "Address is required").max(300),
   areaId: z.string().min(1, "Please select an area"),
   contactPhone: z.string().optional(),
-  acceptedCategoryIds: z.array(z.string()).default([]),
+  acceptedCategoryIds: z.array(z.string()),
   isActive: z.boolean(),
 });
 
@@ -188,7 +188,7 @@ export default function CenterDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[600px]">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-[#14532D]">
+          <DialogTitle className="text-xl font-bold text-[#14532D] dark:text-green-200">
             {isEditing ? "Edit Recycling Center" : "Add Recycling Center"}
           </DialogTitle>
 
@@ -200,7 +200,7 @@ export default function CenterDialog({
         </DialogHeader>
 
         {optionError && (
-          <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+          <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400">
             {optionError}
           </div>
         )}
@@ -270,17 +270,17 @@ export default function CenterDialog({
           <div className="space-y-3">
             <div>
               <Label>Accepted Waste Categories</Label>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Select all categories accepted by this center.
               </p>
             </div>
 
             {loadingOptions ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Loading categories...
               </p>
             ) : categories.length === 0 ? (
-              <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
+              <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
                 No active categories available.
               </p>
             ) : (
@@ -293,8 +293,8 @@ export default function CenterDialog({
                       key={category._id}
                       className={`flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm transition ${
                         checked
-                          ? "border-green-500 bg-green-50 text-green-800"
-                          : "border-slate-200 hover:bg-slate-50"
+                          ? "border-green-500 bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-200"
+                          : "border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900"
                       }`}
                     >
                       <input
@@ -318,7 +318,7 @@ export default function CenterDialog({
                 return (
                   <span
                     key={id}
-                    className="inline-flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-800"
+                    className="inline-flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-800 dark:bg-green-900/50 dark:text-green-200"
                   >
                     {category?.name || "Selected category"}
 
@@ -338,7 +338,7 @@ export default function CenterDialog({
           <div className="flex items-center justify-between rounded-xl border p-4">
             <div>
               <Label>Center Status</Label>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {isActive ? "This center is active" : "This center is inactive"}
               </p>
             </div>

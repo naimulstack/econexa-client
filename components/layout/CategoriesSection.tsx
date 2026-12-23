@@ -111,7 +111,7 @@ export default function CategoriesPage() {
 
             <h1 className="text-4xl font-extrabold leading-tight text-[#14532D] dark:text-green-50 md:text-6xl">
               Every Waste Has
-              <span className="block text-[#16A34A]">
+              <span className="block text-[#16A34A] dark:text-green-400">
                 a New Purpose.
               </span>
             </h1>
@@ -132,7 +132,7 @@ export default function CategoriesPage() {
 
               <a
                 href="#category-list"
-                className="rounded-xl border border-green-200 bg-white px-6 py-3.5 font-semibold text-[#14532D] transition hover:bg-green-50 dark:border-green-800 dark:bg-slate-900 dark:text-green-300"
+                className="rounded-xl border border-green-200 bg-white px-6 py-3.5 font-semibold text-[#14532D] transition hover:bg-green-50 dark:border-green-800 dark:bg-slate-900 dark:text-green-300 dark:hover:bg-green-950/40"
               >
                 Explore Categories
               </a>
@@ -187,7 +187,7 @@ export default function CategoriesPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <span className="font-semibold uppercase tracking-[3px] text-[#16A34A]">
+            <span className="font-semibold uppercase tracking-[3px] text-[#16A34A] dark:text-green-400">
               What We Collect
             </span>
 
@@ -227,7 +227,7 @@ export default function CategoriesPage() {
                 transition={{ delay: index * 0.1 }}
                 className="rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900"
               >
-                <item.icon className="mb-4 text-[#16A34A]" size={30} />
+                <item.icon className="mb-4 text-[#16A34A] dark:text-green-400" size={30} />
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   {item.title}
                 </p>
@@ -246,7 +246,7 @@ export default function CategoriesPage() {
 
           <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <span className="font-semibold uppercase tracking-widest text-[#16A34A]">
+              <span className="font-semibold uppercase tracking-widest text-[#16A34A] dark:text-green-400">
                 Our Collection List
               </span>
               <h2 className="mt-3 text-3xl font-extrabold text-[#14532D] dark:text-green-50 md:text-4xl">
@@ -352,7 +352,7 @@ export default function CategoriesPage() {
                   setSearch("");
                   setFilter("all");
                 }}
-                className="mt-5 font-semibold text-green-600 hover:text-green-700"
+                className="mt-5 font-semibold text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300"
               >
                 Clear Filters
               </button>
@@ -393,7 +393,7 @@ export default function CategoriesPage() {
                       </div>
                     )}
 
-                    <div className="absolute left-4 top-4 rounded-full bg-white/90 px-4 py-2 text-xs font-bold text-green-700 shadow-sm backdrop-blur">
+                    <div className="absolute left-4 top-4 rounded-full bg-white/90 px-4 py-2 text-xs font-bold text-green-700 shadow-sm backdrop-blur dark:bg-slate-900/90 dark:text-green-300">
                       <span className="flex items-center gap-1">
                         <Leaf size={13} />
                         Recyclable Category
@@ -402,7 +402,7 @@ export default function CategoriesPage() {
                   </div>
 
                   <div className="p-6">
-                    <h3 className="text-xl font-bold text-[#14532D] transition group-hover:text-[#16A34A] dark:text-green-300">
+                    <h3 className="text-xl font-bold text-[#14532D] transition group-hover:text-[#16A34A] dark:text-green-300 dark:group-hover:text-green-400">
                       {category.name}
                     </h3>
 
@@ -416,12 +416,12 @@ export default function CategoriesPage() {
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                           Collection Price
                         </p>
-                        <p className="mt-1 text-xl font-extrabold text-[#16A34A]">
+                        <p className="mt-1 text-xl font-extrabold text-[#16A34A] dark:text-green-400">
                           {typeof category.pricePerKg === "number"
                             ? `৳${category.pricePerKg}`
                             : "Contact us"}
                           {typeof category.pricePerKg === "number" && (
-                            <span className="text-xs font-medium text-slate-500">
+                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                               {" "}/ kg
                             </span>
                           )}
@@ -467,7 +467,7 @@ export default function CategoriesPage() {
 
           <Link
             href="/dashboard/request-pickup"
-            className="relative mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 font-bold text-[#14532D] transition hover:-translate-y-1 hover:bg-green-50"
+            className="relative mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 font-bold text-[#14532D] transition hover:-translate-y-1 hover:bg-green-50 dark:bg-slate-900 dark:text-green-200 dark:hover:bg-green-950/40"
           >
             Request a Pickup <ArrowRight size={19} />
           </Link>

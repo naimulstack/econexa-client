@@ -52,10 +52,10 @@ export default function OperatorProfilePage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#14532D]">
+          <h1 className="text-2xl font-bold text-[#14532D] dark:text-green-200">
             Operator Profile
           </h1>
-          <p className="text-sm text-[#64748B]">
+          <p className="text-sm text-[#64748B] dark:text-slate-400">
             Manage your operator account information.
           </p>
         </div>
@@ -65,14 +65,14 @@ export default function OperatorProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <User className="h-5 w-5 text-[#16A34A]" />
+            <User className="h-5 w-5 text-[#16A34A] dark:text-green-400" />
             Account Details
           </CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-[#1E293B]">
+              <label className="mb-1.5 block text-sm font-medium text-[#1E293B] dark:text-slate-100">
                 Full Name
               </label>
               <Input
@@ -84,14 +84,14 @@ export default function OperatorProfilePage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-[#1E293B]">
+              <label className="mb-1.5 block text-sm font-medium text-[#1E293B] dark:text-slate-100">
                 Email Address
               </label>
-              <Input value={userProfile.email} disabled className="bg-slate-50" />
+              <Input value={userProfile.email} disabled className="bg-slate-50 dark:bg-slate-900" />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-[#1E293B]">
+              <label className="mb-1.5 block text-sm font-medium text-[#1E293B] dark:text-slate-100">
                 Phone Number
               </label>
               <Input

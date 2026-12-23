@@ -210,14 +210,14 @@ export default function RecyclingCentersPage() {
 
   if (error && centers.length === 0 && !loading) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-8 text-center">
+      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
         <Building2 className="mb-4 h-12 w-12 text-slate-300" />
 
-        <h2 className="text-lg font-semibold text-slate-800">
+        <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">
           Unable to Load Recycling Centers
         </h2>
 
-        <p className="mt-2 max-w-md text-sm text-slate-500">{error}</p>
+        <p className="mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">{error}</p>
 
         <Button
           onClick={refreshCenters}
@@ -239,16 +239,16 @@ export default function RecyclingCentersPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100">
-              <Building2 className="h-5 w-5 text-green-700" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100 dark:bg-green-900/50">
+              <Building2 className="h-5 w-5 text-green-700 dark:text-green-300" />
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-[#14532D] sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-[#14532D] sm:text-3xl dark:text-green-200">
               Recycling Centers
             </h1>
           </div>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
             Manage recycling facilities, service locations, and accepted
             waste categories.
           </p>
@@ -259,7 +259,7 @@ export default function RecyclingCentersPage() {
             variant="outline"
             onClick={refreshCenters}
             disabled={loading}
-            className="border-slate-200"
+            className="border-slate-200 dark:border-slate-800"
           >
             <RefreshCw
               className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -290,11 +290,11 @@ export default function RecyclingCentersPage() {
       {/* FILTERS */}
       {/* ====================================== */}
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-4 flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-green-600" />
+          <SlidersHorizontal className="h-4 w-4 text-green-600 dark:text-green-400" />
 
-          <h2 className="font-semibold text-slate-800">
+          <h2 className="font-semibold text-slate-800 dark:text-slate-100">
             Search & Filters
           </h2>
 
@@ -394,7 +394,7 @@ export default function RecyclingCentersPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1 text-sm font-medium text-red-500 hover:text-red-700"
+              className="inline-flex items-center gap-1 text-sm font-medium text-red-500 hover:text-red-700 dark:hover:text-red-300"
             >
               <X className="h-4 w-4" />
               Clear Filters
@@ -410,11 +410,11 @@ export default function RecyclingCentersPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-[#14532D]">
+            <h2 className="text-lg font-bold text-[#14532D] dark:text-green-200">
               All Recycling Centers
             </h2>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               {meta.total} centers found
             </p>
           </div>
@@ -435,8 +435,8 @@ export default function RecyclingCentersPage() {
         {/* ====================================== */}
 
         {meta.totalPages > 1 && (
-          <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row">
-            <p className="text-sm text-slate-500">
+          <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row dark:border-slate-800 dark:bg-slate-900">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Page {meta.page} of {meta.totalPages} · {meta.total} total
               centers
             </p>
@@ -452,7 +452,7 @@ export default function RecyclingCentersPage() {
                 Previous
               </Button>
 
-              <span className="rounded-lg bg-green-50 px-4 py-2 text-sm font-semibold text-green-700">
+              <span className="rounded-lg bg-green-50 px-4 py-2 text-sm font-semibold text-green-700 dark:bg-green-950/40 dark:text-green-300">
                 {meta.page}
               </span>
 

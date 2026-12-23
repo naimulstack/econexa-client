@@ -1,18 +1,22 @@
 import Link from "next/link";
 import { Ban } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 export default function ForbiddenPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-6">
-      <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
+    <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-6 dark:bg-slate-950">
+      <div className="fixed right-4 top-4 z-50">
+        <ThemeToggle />
+      </div>
+      <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300 dark:border-slate-700 dark:bg-slate-900">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/50 dark:text-red-400">
           <Ban className="h-6 w-6" />
         </div>
-        <h1 className="text-xl font-semibold text-[#14532D]">
+        <h1 className="text-xl font-semibold text-[#14532D] dark:text-green-200">
           403 – Access Denied
         </h1>
-        <p className="mt-2 text-sm text-[#475569]">
+        <p className="mt-2 text-sm text-[#475569] dark:text-slate-300">
           You do not have permission to view this resource.
         </p>
         <Link href="/" className="mt-6 inline-block">

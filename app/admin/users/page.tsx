@@ -153,14 +153,14 @@ export default function AdminUsersPage() {
         className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#16A34A]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#16A34A] dark:bg-green-900/50 dark:text-green-400">
             <ShieldCheck className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-[#14532D]">
+            <h1 className="text-2xl font-bold text-[#14532D] dark:text-green-200">
               User &amp; Role Management
             </h1>
-            <p className="text-sm text-[#64748B]">
+            <p className="text-sm text-[#64748B] dark:text-slate-400">
               Promote or update user roles across Customer, Operator, and Admin.
             </p>
           </div>
@@ -178,8 +178,8 @@ export default function AdminUsersPage() {
 
       {/* Success Toast Banner */}
       {feedback && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-[#F0FDF4] px-4 py-3 text-sm font-medium text-[#166534]">
-          <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-[#F0FDF4] px-4 py-3 text-sm font-medium text-[#166534] dark:border-emerald-800 dark:bg-green-950/40 dark:text-green-300">
+          <CheckCircle2 className="h-4 w-4 text-[#16A34A] dark:text-green-400" />
           <span>{feedback}</span>
         </div>
       )}
@@ -195,7 +195,7 @@ export default function AdminUsersPage() {
         <CardContent className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B] dark:text-slate-400" />
               <Input
                 placeholder="Search by name, email, or phone..."
                 value={search}
@@ -240,7 +240,7 @@ export default function AdminUsersPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#E2E8F0] text-xs uppercase tracking-wider text-[#64748B]">
+                  <tr className="border-b border-[#E2E8F0] text-xs uppercase tracking-wider text-[#64748B] dark:border-slate-700 dark:text-slate-400">
                     <th className="py-3 pr-4 font-medium">User</th>
                     <th className="py-3 pr-4 font-medium">Phone</th>
                     <th className="py-3 pr-4 font-medium">Current Role</th>
@@ -248,35 +248,35 @@ export default function AdminUsersPage() {
                     <th className="py-3 font-medium">Change Role</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0]">
+                <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-700">
                   {users.map((user) => {
                     const isSelf = currentAdmin?._id === user._id;
                     return (
                       <tr
                         key={user._id}
-                        className="transition-colors hover:bg-[#F0FDF4]/50"
+                        className="transition-colors hover:bg-[#F0FDF4]/50 dark:hover:bg-green-950/40"
                       >
                         <td className="py-3.5 pr-4">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-xs font-semibold text-[#14532D]">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-xs font-semibold text-[#14532D] dark:bg-green-900/50 dark:text-green-200">
                               {user.name.charAt(0).toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <p className="truncate font-medium text-[#1E293B]">
+                              <p className="truncate font-medium text-[#1E293B] dark:text-slate-100">
                                 {user.name}
                                 {isSelf && (
-                                  <span className="ml-2 text-xs text-[#16A34A]">
+                                  <span className="ml-2 text-xs text-[#16A34A] dark:text-green-400">
                                     (You)
                                   </span>
                                 )}
                               </p>
-                              <p className="truncate text-xs text-[#64748B]">
+                              <p className="truncate text-xs text-[#64748B] dark:text-slate-400">
                                 {user.email}
                               </p>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3.5 pr-4 text-[#475569]">
+                        <td className="py-3.5 pr-4 text-[#475569] dark:text-slate-300">
                           {user.phone || "—"}
                         </td>
                         <td className="py-3.5 pr-4">
@@ -284,7 +284,7 @@ export default function AdminUsersPage() {
                             {user.role}
                           </Badge>
                         </td>
-                        <td className="py-3.5 pr-4 text-xs text-[#64748B]">
+                        <td className="py-3.5 pr-4 text-xs text-[#64748B] dark:text-slate-400">
                           {new Date(user.createdAt).toLocaleDateString()}
                         </td>
                         <td className="py-3.5">
@@ -316,7 +316,7 @@ export default function AdminUsersPage() {
 
           {/* Pagination */}
           {meta && meta.totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-4 text-sm text-[#475569]">
+            <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-4 text-sm text-[#475569] dark:border-slate-700 dark:text-slate-300">
               <span>
                 Page {meta.page} of {meta.totalPages} ({meta.total} users)
               </span>

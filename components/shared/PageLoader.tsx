@@ -4,8 +4,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function PageLoader({ label = "Loading..." }: { label?: string }) {
   return (
     <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 p-6">
-      <Loader2 className="h-7 w-7 animate-spin text-[#16A34A]" />
-      <p className="text-sm text-[#64748B]">{label}</p>
+      <Loader2 className="h-7 w-7 animate-spin text-[#16A34A] dark:text-green-400" />
+      <p className="text-sm text-[#64748B] dark:text-slate-400">{label}</p>
     </div>
   );
 }
@@ -16,7 +16,7 @@ export function DashboardCardSkeleton({ count = 4 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="rounded-xl border border-[#E2E8F0] bg-white p-5"
+          className="rounded-xl border border-[#E2E8F0] bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
         >
           <Skeleton className="h-4 w-24" />
           <Skeleton className="mt-3 h-8 w-16" />
@@ -29,7 +29,7 @@ export function DashboardCardSkeleton({ count = 4 }: { count?: number }) {
 
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="space-y-3 rounded-xl border border-[#E2E8F0] bg-white p-5">
+    <div className="space-y-3 rounded-xl border border-[#E2E8F0] bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
       <Skeleton className="h-9 w-full" />
       {Array.from({ length: rows }).map((_, i) => (
         <Skeleton key={i} className="h-12 w-full" />

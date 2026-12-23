@@ -43,7 +43,7 @@ export default function CTASection() {
             <div className="flex flex-col justify-center gap-4 sm:flex-row">
               <Link
                 href="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-4 font-bold text-green-800 transition hover:bg-green-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-4 font-bold text-green-800 transition hover:bg-green-50 dark:bg-slate-900 dark:text-green-200 dark:hover:bg-green-950/40"
               >
                 Get Started
                 <ArrowRight size={19} />

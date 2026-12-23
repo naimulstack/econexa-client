@@ -56,10 +56,10 @@ type SelectedItem = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100";
+  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:focus:ring-green-900";
 
 const labelClass =
-  "mb-2 block text-sm font-semibold text-slate-700";
+  "mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200";
 
 const DIVISION_BY_CITY: Record<string, string> = {
   Dhaka: "Dhaka",
@@ -389,8 +389,8 @@ export default function RequestPickupPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
-          <Loader2 className="mx-auto mb-3 h-9 w-9 animate-spin text-green-600" />
-          <p className="text-sm text-slate-500">
+          <Loader2 className="mx-auto mb-3 h-9 w-9 animate-spin text-green-600 dark:text-green-400" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Loading pickup information...
           </p>
         </div>
@@ -408,16 +408,16 @@ export default function RequestPickupPage() {
       {/* HEADER */}
 
       <div>
-        <div className="mb-3 flex items-center gap-2 text-sm font-medium text-green-700">
+        <div className="mb-3 flex items-center gap-2 text-sm font-medium text-green-700 dark:text-green-300">
           <Recycle size={18} />
           EcoNexa Pickup Service
         </div>
 
-        <h1 className="text-2xl font-bold tracking-tight text-green-950 sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-green-950 sm:text-3xl dark:text-green-100">
           Request a Waste Pickup
         </h1>
 
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
           Schedule a convenient waste collection and help us
           build a cleaner, greener tomorrow.
         </p>
@@ -425,7 +425,7 @@ export default function RequestPickupPage() {
 
       {/* STEP PROGRESS */}
 
-      <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
+      <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900">
 
         <div className="mb-6 flex items-center justify-between gap-2">
           {steps.map((title, index) => (
@@ -437,7 +437,7 @@ export default function RequestPickupPage() {
                 className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition ${
                   index <= step
                     ? "bg-green-600 text-white"
-                    : "bg-slate-100 text-slate-400"
+                    : "bg-slate-100 text-slate-400 dark:bg-slate-800"
                 }`}
               >
                 {index < step ? (
@@ -450,7 +450,7 @@ export default function RequestPickupPage() {
               <span
                 className={`hidden text-center text-xs font-semibold sm:block ${
                   index <= step
-                    ? "text-green-700"
+                    ? "text-green-700 dark:text-green-300"
                     : "text-slate-400"
                 }`}
               >
@@ -460,7 +460,7 @@ export default function RequestPickupPage() {
           ))}
         </div>
 
-        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
           <motion.div
             className="h-full rounded-full bg-green-600"
             animate={{
@@ -475,7 +475,7 @@ export default function RequestPickupPage() {
       {/* ERROR MESSAGE */}
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300">
           {error}
         </div>
       )}
@@ -494,7 +494,7 @@ export default function RequestPickupPage() {
 
           {/* LEFT CONTENT */}
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
+          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900">
 
             {/* STEP 1 */}
 
@@ -502,19 +502,19 @@ export default function RequestPickupPage() {
               <div>
                 <div className="mb-6">
                   <div className="mb-2 flex items-center gap-2">
-                    <Package className="text-green-600" />
-                    <h2 className="text-xl font-bold text-green-950">
+                    <Package className="text-green-600 dark:text-green-400" />
+                    <h2 className="text-xl font-bold text-green-950 dark:text-green-100">
                       Select Waste Categories
                     </h2>
                   </div>
 
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
                     Select all types of waste you want us to collect.
                   </p>
                 </div>
 
                 {categories.length === 0 ? (
-                  <div className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">
+                  <div className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                     No active waste categories are available.
                   </div>
                 ) : (
@@ -534,8 +534,8 @@ export default function RequestPickupPage() {
                           key={category._id}
                           className={`rounded-2xl border p-4 transition ${
                             selected
-                              ? "border-green-500 bg-green-50/60"
-                              : "border-slate-200 hover:border-green-300"
+                              ? "border-green-500 bg-green-50/60 dark:bg-green-950/40"
+                              : "border-slate-200 hover:border-green-300 dark:border-slate-800"
                           }`}
                         >
                           <button
@@ -554,14 +554,14 @@ export default function RequestPickupPage() {
                                   className="h-16 w-16 rounded-xl object-cover"
                                 />
                               ) : (
-                                <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-green-100 text-green-700">
+                                <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300">
                                   <Recycle size={28} />
                                 </div>
                               )}
 
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center justify-between gap-2">
-                                  <h3 className="font-bold text-slate-800">
+                                  <h3 className="font-bold text-slate-800 dark:text-slate-100">
                                     {category.name}
                                   </h3>
 
@@ -569,19 +569,19 @@ export default function RequestPickupPage() {
                                     className={`flex h-5 w-5 items-center justify-center rounded border ${
                                       selected
                                         ? "border-green-600 bg-green-600 text-white"
-                                        : "border-slate-300"
+                                        : "border-slate-300 dark:border-slate-700"
                                     }`}
                                   >
                                     {selected && <Check size={13} />}
                                   </div>
                                 </div>
 
-                                <p className="mt-1 text-xs text-slate-500">
+                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                   {category.description ||
                                     "Recyclable waste collection"}
                                 </p>
 
-                                <p className="mt-2 text-sm font-bold text-green-700">
+                                <p className="mt-2 text-sm font-bold text-green-700 dark:text-green-300">
                                   ৳{category.pricePerKg}/kg
                                 </p>
                               </div>
@@ -590,15 +590,15 @@ export default function RequestPickupPage() {
                           </button>
 
                           {selected && (
-                            <div className="mt-4 rounded-xl border border-green-200 bg-white p-4">
+                            <div className="mt-4 rounded-xl border border-green-200 bg-white p-4 dark:border-green-800 dark:bg-slate-900">
                               <div className="flex items-center justify-between gap-2">
                                 <label
                                   htmlFor={`weight-${category._id}`}
-                                  className="text-sm font-semibold text-slate-700"
+                                  className="text-sm font-semibold text-slate-700 dark:text-slate-200"
                                 >
                                   How many kg? <span className="text-red-500">*</span>
                                 </label>
-                                <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700">
+                                <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700 dark:bg-green-950/40 dark:text-green-300">
                                   ৳{category.pricePerKg} / kg
                                 </span>
                               </div>
@@ -610,7 +610,7 @@ export default function RequestPickupPage() {
                                     adjustWeight(category._id, -0.5)
                                   }
                                   aria-label={`Decrease ${category.name} weight by 0.5 kg`}
-                                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+                                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
                                 >
                                   <Minus size={17} />
                                 </button>
@@ -644,14 +644,14 @@ export default function RequestPickupPage() {
                                     adjustWeight(category._id, 0.5)
                                   }
                                   aria-label={`Increase ${category.name} weight by 0.5 kg`}
-                                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+                                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
                                 >
                                   <Plus size={17} />
                                 </button>
                               </div>
 
                               <div className="mt-3 flex flex-wrap items-center gap-2">
-                                <span className="text-xs text-slate-500">
+                                <span className="text-xs text-slate-500 dark:text-slate-400">
                                   Quick select:
                                 </span>
                                 {[1, 2, 5, 10].map((kg) => (
@@ -664,7 +664,7 @@ export default function RequestPickupPage() {
                                     className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                                       selectedItem?.weight === kg
                                         ? "border-green-600 bg-green-600 text-white"
-                                        : "border-slate-200 text-slate-600 hover:border-green-300 hover:bg-green-50"
+                                        : "border-slate-200 text-slate-600 hover:border-green-300 hover:bg-green-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-green-950/40"
                                     }`}
                                   >
                                     {kg} kg
@@ -672,12 +672,12 @@ export default function RequestPickupPage() {
                                 ))}
                               </div>
 
-                              <div className="mt-4 flex items-center justify-between gap-2 rounded-xl bg-green-50 px-3 py-2.5 text-sm">
-                                <span className="text-slate-600">
+                              <div className="mt-4 flex items-center justify-between gap-2 rounded-xl bg-green-50 px-3 py-2.5 text-sm dark:bg-green-950/40">
+                                <span className="text-slate-600 dark:text-slate-300">
                                   ৳{category.pricePerKg} ×{" "}
                                   {selectedItem?.weight || 0} kg
                                 </span>
-                                <span className="font-bold text-green-700">
+                                <span className="font-bold text-green-700 dark:text-green-300">
                                   = ৳
                                   {(
                                     (category.pricePerKg || 0) *
@@ -702,13 +702,13 @@ export default function RequestPickupPage() {
               <div>
                 <div className="mb-6">
                   <div className="mb-2 flex items-center gap-2">
-                    <MapPin className="text-green-600" />
-                    <h2 className="text-xl font-bold text-green-950">
+                    <MapPin className="text-green-600 dark:text-green-400" />
+                    <h2 className="text-xl font-bold text-green-950 dark:text-green-100">
                       Pickup Address
                     </h2>
                   </div>
 
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
                     Where should our collection team pick up your waste?
                   </p>
                 </div>
@@ -840,13 +840,13 @@ export default function RequestPickupPage() {
               <div>
                 <div className="mb-6">
                   <div className="mb-2 flex items-center gap-2">
-                    <CalendarDays className="text-green-600" />
-                    <h2 className="text-xl font-bold text-green-950">
+                    <CalendarDays className="text-green-600 dark:text-green-400" />
+                    <h2 className="text-xl font-bold text-green-950 dark:text-green-100">
                       Pickup Schedule
                     </h2>
                   </div>
 
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
                     Choose your preferred collection date and time.
                   </p>
                 </div>
@@ -906,23 +906,23 @@ export default function RequestPickupPage() {
                           }
                           className={`rounded-xl border p-4 text-left transition ${
                             schedule.preferredTimeSlot === slot.value
-                              ? "border-green-500 bg-green-50"
-                              : "border-slate-200 hover:border-green-300"
+                              ? "border-green-500 bg-green-50 dark:bg-green-950/40"
+                              : "border-slate-200 hover:border-green-300 dark:border-slate-800"
                           }`}
                         >
                           <Clock
                             className={`mb-3 ${
                               schedule.preferredTimeSlot === slot.value
-                                ? "text-green-600"
+                                ? "text-green-600 dark:text-green-400"
                                 : "text-slate-400"
                             }`}
                           />
 
-                          <p className="font-bold text-slate-800">
+                          <p className="font-bold text-slate-800 dark:text-slate-100">
                             {slot.label}
                           </p>
 
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                             {slot.time}
                           </p>
                         </button>
@@ -950,13 +950,13 @@ export default function RequestPickupPage() {
                     />
                   </div>
 
-                  <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
+                  <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
                     <p className="font-semibold">
                       <Truck className="mr-2 inline h-4 w-4" />
                       Pickup information
                     </p>
 
-                    <p className="mt-1 text-xs leading-5 text-blue-700">
+                    <p className="mt-1 text-xs leading-5 text-blue-700 dark:text-blue-300">
                       Our team will review your request and confirm the
                       collection schedule.
                     </p>
@@ -972,13 +972,13 @@ export default function RequestPickupPage() {
               <div>
                 <div className="mb-6">
                   <div className="mb-2 flex items-center gap-2">
-                    <CheckCircle2 className="text-green-600" />
-                    <h2 className="text-xl font-bold text-green-950">
+                    <CheckCircle2 className="text-green-600 dark:text-green-400" />
+                    <h2 className="text-xl font-bold text-green-950 dark:text-green-100">
                       Review Your Request
                     </h2>
                   </div>
 
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
                     Check all information before submitting.
                   </p>
                 </div>
@@ -986,29 +986,29 @@ export default function RequestPickupPage() {
                 {/* SELECTED ITEMS */}
 
                 <div className="mb-6">
-                  <h3 className="mb-3 font-bold text-slate-800">
+                  <h3 className="mb-3 font-bold text-slate-800 dark:text-slate-100">
                     Selected Waste Categories
                   </h3>
 
-                  <div className="overflow-hidden rounded-xl border border-slate-200">
+                  <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
 
                     {estimatedItems.map((item) => (
                       <div
                         key={item.categoryId}
-                        className="flex items-center justify-between gap-3 border-b border-slate-100 p-4 last:border-0"
+                        className="flex items-center justify-between gap-3 border-b border-slate-100 p-4 last:border-0 dark:border-slate-800"
                       >
                         <div>
-                          <p className="font-semibold text-slate-800">
+                          <p className="font-semibold text-slate-800 dark:text-slate-100">
                             {item.category?.name}
                           </p>
 
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                             {item.weight} kg × ৳
                             {item.category?.pricePerKg}
                           </p>
                         </div>
 
-                        <p className="font-bold text-green-700">
+                        <p className="font-bold text-green-700 dark:text-green-300">
                           ৳{item.estimatedCost.toFixed(2)}
                         </p>
                       </div>
@@ -1019,22 +1019,22 @@ export default function RequestPickupPage() {
 
                 {/* ADDRESS */}
 
-                <div className="mb-6 rounded-xl border border-slate-200 p-4">
-                  <h3 className="mb-3 font-bold text-slate-800">
-                    <MapPin className="mr-2 inline text-green-600" size={18} />
+                <div className="mb-6 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                  <h3 className="mb-3 font-bold text-slate-800 dark:text-slate-100">
+                    <MapPin className="mr-2 inline text-green-600 dark:text-green-400" size={18} />
                     Pickup Address
                   </h3>
 
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-slate-600 dark:text-slate-300">
                     {address.streetAddress}
                   </p>
 
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     {address.city}, {address.district},{" "}
                     {address.division}
                   </p>
 
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     Area:{" "}
                     {areas.find((area) => area._id === address.areaId)
                       ?.name || "Not selected"}
@@ -1043,22 +1043,22 @@ export default function RequestPickupPage() {
 
                 {/* SCHEDULE */}
 
-                <div className="mb-6 rounded-xl border border-slate-200 p-4">
-                  <h3 className="mb-3 font-bold text-slate-800">
-                    <CalendarDays className="mr-2 inline text-green-600" size={18} />
+                <div className="mb-6 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                  <h3 className="mb-3 font-bold text-slate-800 dark:text-slate-100">
+                    <CalendarDays className="mr-2 inline text-green-600 dark:text-green-400" size={18} />
                     Pickup Schedule
                   </h3>
 
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-slate-600 dark:text-slate-300">
                     Date: {schedule.preferredDate}
                   </p>
 
-                  <p className="mt-1 text-sm text-slate-600">
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                     Time: {schedule.preferredTimeSlot}
                   </p>
 
                   {schedule.instructions && (
-                    <p className="mt-2 text-sm text-slate-500">
+                    <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                       Instructions: {schedule.instructions}
                     </p>
                   )}
@@ -1066,25 +1066,25 @@ export default function RequestPickupPage() {
 
                 {/* TOTAL */}
 
-                <div className="rounded-xl bg-green-50 p-5">
-                  <div className="flex justify-between text-sm text-slate-600">
+                <div className="rounded-xl bg-green-50 p-5 dark:bg-green-950/40">
+                  <div className="flex justify-between text-sm text-slate-600 dark:text-slate-300">
                     <span>Total Estimated Weight</span>
                     <span className="font-bold">
                       {totalWeight} kg
                     </span>
                   </div>
 
-                  <div className="mt-3 flex justify-between border-t border-green-200 pt-3">
-                    <span className="font-bold text-green-950">
+                  <div className="mt-3 flex justify-between border-t border-green-200 pt-3 dark:border-green-800">
+                    <span className="font-bold text-green-950 dark:text-green-100">
                       Estimated Amount
                     </span>
 
-                    <span className="text-xl font-bold text-green-700">
+                    <span className="text-xl font-bold text-green-700 dark:text-green-300">
                       ৳{estimatedFee.toFixed(2)}
                     </span>
                   </div>
 
-                  <p className="mt-3 text-xs leading-5 text-slate-500">
+                  <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
                     This is an estimated amount. The final amount
                     will be calculated using the actual collected
                     weight.
@@ -1096,13 +1096,13 @@ export default function RequestPickupPage() {
 
             {/* FOOTER BUTTONS */}
 
-            <div className="mt-8 flex flex-col-reverse justify-between gap-3 border-t border-slate-100 pt-6 sm:flex-row">
+            <div className="mt-8 flex flex-col-reverse justify-between gap-3 border-t border-slate-100 pt-6 sm:flex-row dark:border-slate-800">
 
               <button
                 type="button"
                 onClick={previousStep}
                 disabled={step === 0 || submitting}
-                className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
               >
                 <ArrowLeft size={17} />
                 Previous
@@ -1161,32 +1161,32 @@ export default function RequestPickupPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-              <h3 className="mb-4 font-bold text-slate-800">
+            <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h3 className="mb-4 font-bold text-slate-800 dark:text-slate-100">
                 Request Summary
               </h3>
 
               <div className="space-y-3 text-sm">
 
-                <div className="flex justify-between text-slate-500">
+                <div className="flex justify-between text-slate-500 dark:text-slate-400">
                   <span>Selected Categories</span>
-                  <span className="font-bold text-slate-800">
+                  <span className="font-bold text-slate-800 dark:text-slate-100">
                     {selectedItems.length}
                   </span>
                 </div>
 
                 {estimatedItems.length > 0 && (
-                  <div className="space-y-2 rounded-xl bg-slate-50 p-3">
+                  <div className="space-y-2 rounded-xl bg-slate-50 p-3 dark:bg-slate-900">
                     {estimatedItems.map((item) => (
                       <div
                         key={item.categoryId}
                         className="flex items-start justify-between gap-2 text-xs"
                       >
-                        <span className="text-slate-500">
+                        <span className="text-slate-500 dark:text-slate-400">
                           {item.category?.name || "Category"} ({item.weight} kg ×
                           ৳{item.category?.pricePerKg || 0})
                         </span>
-                        <span className="shrink-0 font-bold text-slate-700">
+                        <span className="shrink-0 font-bold text-slate-700 dark:text-slate-200">
                           ৳{item.estimatedCost.toFixed(2)}
                         </span>
                       </div>
@@ -1194,19 +1194,19 @@ export default function RequestPickupPage() {
                   </div>
                 )}
 
-                <div className="flex justify-between text-slate-500">
+                <div className="flex justify-between text-slate-500 dark:text-slate-400">
                   <span>Total Weight</span>
-                  <span className="font-bold text-slate-800">
+                  <span className="font-bold text-slate-800 dark:text-slate-100">
                     {totalWeight} kg
                   </span>
                 </div>
 
-                <div className="flex justify-between border-t border-slate-100 pt-3">
-                  <span className="font-semibold text-slate-700">
+                <div className="flex justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">
                     Total Price
                   </span>
 
-                  <span className="font-bold text-green-700">
+                  <span className="font-bold text-green-700 dark:text-green-300">
                     ৳{estimatedFee.toFixed(2)}
                   </span>
                 </div>
@@ -1219,8 +1219,8 @@ export default function RequestPickupPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-              <h3 className="mb-3 font-bold text-slate-800">
+            <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h3 className="mb-3 font-bold text-slate-800 dark:text-slate-100">
                 How It Works
               </h3>
 
@@ -1233,11 +1233,11 @@ export default function RequestPickupPage() {
                   "Submit your request",
                 ].map((item, index) => (
                   <div key={item} className="flex items-center gap-3">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-100 text-xs font-bold text-green-700">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-100 text-xs font-bold text-green-700 dark:bg-green-900/50 dark:text-green-300">
                       {index + 1}
                     </div>
 
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
                       {item}
                     </p>
                   </div>

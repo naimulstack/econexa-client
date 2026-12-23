@@ -40,6 +40,7 @@ import {
   TableSkeleton,
 } from "@/components/shared/PageLoader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { useChartTheme } from "@/components/shared/useChartTheme";
 import { useAuth } from "@/hooks/useAuth";
 import {
   getOperatorDashboard,
@@ -49,6 +50,7 @@ import {
 const COLORS = ["#16A34A", "#2563EB", "#0D9488", "#22C55E", "#8B5CF6"];
 
 export default function OperatorDashboardPage() {
+  const chart = useChartTheme();
   const { userProfile } = useAuth();
   const [data, setData] = useState<OperatorDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -94,37 +96,37 @@ export default function OperatorDashboardPage() {
           label: "Total Assigned",
           value: data.summary.totalAssigned,
           icon: ClipboardList,
-          bg: "bg-[#DBEAFE] text-[#2563EB]",
+          bg: "bg-[#DBEAFE] text-[#2563EB] dark:text-blue-400 dark:bg-blue-900/40",
         },
         {
           label: "New Assigned",
           value: data.summary.newAssigned,
           icon: Sparkles,
-          bg: "bg-amber-100 text-amber-700",
+          bg: "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300",
         },
         {
           label: "Scheduled Pickups",
           value: data.summary.scheduledPickups,
           icon: CalendarClock,
-          bg: "bg-blue-100 text-[#2563EB]",
+          bg: "bg-blue-100 text-[#2563EB] dark:text-blue-400 dark:bg-blue-900/50",
         },
         {
           label: "Collected",
           value: data.summary.collectedRequests,
           icon: PackageCheck,
-          bg: "bg-teal-100 text-[#0D9488]",
+          bg: "bg-teal-100 text-[#0D9488] dark:text-teal-400 dark:bg-teal-900/50",
         },
         {
           label: "Completed",
           value: data.summary.completedRequests,
           icon: CheckCircle2,
-          bg: "bg-[#DCFCE7] text-[#16A34A]",
+          bg: "bg-[#DCFCE7] text-[#16A34A] dark:bg-green-900/50 dark:text-green-400",
         },
         {
           label: "Total Weight",
           value: `${data.summary.totalCollectedWeight.toFixed(1)} kg`,
           icon: Scale,
-          bg: "bg-[#F0FDF4] text-[#14532D]",
+          bg: "bg-[#F0FDF4] text-[#14532D] dark:bg-green-950/40 dark:text-green-200",
         },
       ]
     : [];
@@ -149,7 +151,7 @@ export default function OperatorDashboardPage() {
           </p>
         </div>
         <Link href="/operator/assigned-requests">
-          <Button className="bg-white text-[#14532D] hover:bg-emerald-50">
+          <Button className="bg-white text-[#14532D] hover:bg-emerald-50 dark:bg-slate-900 dark:text-green-200 dark:hover:bg-emerald-950/40">
             View Assigned Requests
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
@@ -174,10 +176,10 @@ export default function OperatorDashboardPage() {
                 <Card key={c.label}>
                   <CardContent className="flex items-center justify-between p-5">
                     <div>
-                      <p className="text-xs font-medium uppercase text-[#64748B]">
+                      <p className="text-xs font-medium uppercase text-[#64748B] dark:text-slate-400">
                         {c.label}
                       </p>
-                      <p className="mt-2 text-2xl font-bold text-[#14532D]">
+                      <p className="mt-2 text-2xl font-bold text-[#14532D] dark:text-green-200">
                         {c.value}
                       </p>
                     </div>
@@ -207,10 +209,10 @@ export default function OperatorDashboardPage() {
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.charts.monthlyCollection}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis dataKey="month" fontSize={12} />
-                      <YAxis fontSize={12} />
-                      <Tooltip />
+                      <CartesianGrid strokeDasharray="3 3" stroke={chart.gridStroke} />
+                      <XAxis dataKey="month" tick={{ fontSize: 12, fill: chart.tickFill }} />
+                      <YAxis tick={{ fontSize: 12, fill: chart.tickFill }} />
+                      <Tooltip contentStyle={chart.tooltipContentStyle} labelStyle={chart.tooltipLabelStyle} itemStyle={chart.tooltipItemStyle} />
                       <Bar dataKey="weight" fill="#16A34A" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -246,7 +248,7 @@ export default function OperatorDashboardPage() {
                           />
                         ))}
                       </Pie>
-                      <Tooltip />
+                      <Tooltip contentStyle={chart.tooltipContentStyle} labelStyle={chart.tooltipLabelStyle} itemStyle={chart.tooltipItemStyle} />
                     </PieChart>
                   </ResponsiveContainer>
                 )}
@@ -268,7 +270,7 @@ export default function OperatorDashboardPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[600px] text-left text-sm">
                     <thead>
-                      <tr className="border-b border-[#E2E8F0] text-xs uppercase text-[#64748B]">
+                      <tr className="border-b border-[#E2E8F0] text-xs uppercase text-[#64748B] dark:border-slate-700 dark:text-slate-400">
                         <th className="py-2.5 pr-4">Request #</th>
                         <th className="py-2.5 pr-4">Customer</th>
                         <th className="py-2.5 pr-4">Area</th>
@@ -276,16 +278,16 @@ export default function OperatorDashboardPage() {
                         <th className="py-2.5 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]">
+                    <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-700">
                       {data.recentRequests.map((req) => (
                         <tr key={req._id}>
-                          <td className="py-3 pr-4 font-mono text-xs font-semibold text-[#14532D]">
+                          <td className="py-3 pr-4 font-mono text-xs font-semibold text-[#14532D] dark:text-green-200">
                             {req.requestNumber}
                           </td>
                           <td className="py-3 pr-4">
                             {req.customerId?.name ?? "—"}
                           </td>
-                          <td className="py-3 pr-4 text-[#475569]">
+                          <td className="py-3 pr-4 text-[#475569] dark:text-slate-300">
                             {req.areaId?.name ?? "—"}
                           </td>
                           <td className="py-3 pr-4">

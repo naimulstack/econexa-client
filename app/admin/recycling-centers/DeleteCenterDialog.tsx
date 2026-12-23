@@ -53,8 +53,8 @@ export default function DeleteCenterDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-red-100">
-            <AlertTriangle className="h-6 w-6 text-red-600" />
+          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 dark:bg-red-900/50">
+            <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
           </div>
 
           <AlertDialogTitle className="text-lg font-bold">
@@ -63,7 +63,7 @@ export default function DeleteCenterDialog({
 
           <AlertDialogDescription>
             Are you sure you want to delete{" "}
-            <strong className="text-slate-800">
+            <strong className="text-slate-800 dark:text-slate-100">
               {center?.name}
             </strong>
             ?

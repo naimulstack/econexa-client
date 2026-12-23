@@ -354,7 +354,7 @@ function ProfileEditor({
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-green-600">
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-green-600 dark:text-green-400">
             <Leaf size={17} />
             EcoNexa Customer Account
           </div>
@@ -428,7 +428,7 @@ function ProfileEditor({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <UserRound size={55} className="text-green-600" />
+                      <UserRound size={55} className="text-green-600 dark:text-green-400" />
                     )}
                   </div>
 
@@ -454,7 +454,7 @@ function ProfileEditor({
                     {form.name || "Your Profile"}
                   </p>
 
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     JPG, PNG or WEBP · Maximum 5MB
                   </p>
                 </div>
@@ -464,7 +464,7 @@ function ProfileEditor({
                     type="button"
                     onClick={() => void removeImage()}
                     disabled={uploading}
-                    className="flex items-center gap-1 text-sm font-semibold text-red-500 hover:text-red-600 disabled:opacity-50"
+                    className="flex items-center gap-1 text-sm font-semibold text-red-500 hover:text-red-600 disabled:opacity-50 dark:hover:text-red-400"
                   >
                     <X size={15} />
                     Remove picture
@@ -511,7 +511,7 @@ function ProfileEditor({
                     Personal Information
                   </h3>
 
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Your basic personal details
                   </p>
                 </div>
@@ -601,7 +601,7 @@ function ProfileEditor({
                     Address Information
                   </h3>
 
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Your waste pickup location
                   </p>
                 </div>
@@ -646,7 +646,7 @@ function ProfileEditor({
                     About Me
                   </h3>
 
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Tell us a little about yourself
                   </p>
                 </div>
@@ -705,7 +705,7 @@ function ProfileEditor({
 
         {/* BOTTOM SECURITY NOTE */}
         <div className="mt-6 flex items-start gap-3 rounded-2xl border border-green-100 bg-green-50/70 p-5 dark:border-green-900 dark:bg-green-950/20">
-          <ShieldCheck size={22} className="shrink-0 text-green-600" />
+          <ShieldCheck size={22} className="shrink-0 text-green-600 dark:text-green-400" />
 
           <div>
             <h4 className="text-sm font-bold text-green-900 dark:text-green-300">
@@ -752,7 +752,7 @@ export default function CustomerProfilePage() {
   if (!userProfile || !token) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6 dark:bg-[#020617]">
-        <div className="flex items-center gap-3 rounded-2xl border border-red-200 bg-white p-8 text-sm font-semibold text-red-600 shadow-sm dark:border-red-900 dark:bg-slate-900">
+        <div className="flex items-center gap-3 rounded-2xl border border-red-200 bg-white p-8 text-sm font-semibold text-red-600 shadow-sm dark:border-red-900 dark:bg-slate-900 dark:text-red-400">
           <AlertCircle size={20} />
           Unable to load your profile. Please sign in again.
         </div>

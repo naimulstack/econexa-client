@@ -215,7 +215,7 @@ export default function ServicesPage() {
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
-                    <div className="absolute bottom-5 left-6 flex h-14 w-14 items-center justify-center rounded-xl bg-white text-green-600 shadow-lg">
+                    <div className="absolute bottom-5 left-6 flex h-14 w-14 items-center justify-center rounded-xl bg-white text-green-600 shadow-lg dark:bg-slate-900 dark:text-green-400">
                       <Icon size={28} />
                     </div>
                   </div>

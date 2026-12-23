@@ -63,7 +63,7 @@ export default function HeroSection() {
 
             <Link
               href="/services"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/50 bg-white/10 px-7 py-4 font-semibold text-white backdrop-blur-md transition hover:bg-white hover:text-[#14532D]"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/50 bg-white/10 px-7 py-4 font-semibold text-white backdrop-blur-md transition hover:bg-white hover:text-[#14532D] dark:hover:bg-slate-900 dark:hover:text-green-200"
             >
               <Leaf size={19} />
               Explore Services

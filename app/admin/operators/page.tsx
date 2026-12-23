@@ -268,13 +268,13 @@ export default function AdminOperatorsPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-medium text-[#16A34A]">
+          <p className="text-sm font-medium text-[#16A34A] dark:text-green-400">
             Admin Management
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-[#14532D] sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold text-[#14532D] sm:text-3xl dark:text-green-200">
             Operator Management
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#64748B]">
+          <p className="mt-1 max-w-2xl text-sm text-[#64748B] dark:text-slate-400">
             View active operators, assign service areas, create new operator
             accounts, monitor pending workload, and manage account status.
           </p>
@@ -292,49 +292,49 @@ export default function AdminOperatorsPage() {
 
       {/* Live Stats Cards (including Total Active Operators) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-slate-700 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-[#64748B]">
+              <p className="text-xs font-medium uppercase tracking-wide text-[#64748B] dark:text-slate-400">
                 Total Operators
               </p>
-              <p className="mt-2 text-3xl font-bold text-[#14532D]">
+              <p className="mt-2 text-3xl font-bold text-[#14532D] dark:text-green-200">
                 {stats.totalOperators}
               </p>
             </div>
-            <div className="rounded-xl bg-[#DBEAFE] p-3 text-[#2563EB]">
+            <div className="rounded-xl bg-[#DBEAFE] p-3 text-[#2563EB] dark:text-blue-400 dark:bg-blue-900/40">
               <Users className="h-6 w-6" />
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-emerald-200 bg-[#F0FDF4] p-5 shadow-xs">
+        <div className="rounded-2xl border border-emerald-200 bg-[#F0FDF4] p-5 shadow-xs dark:border-emerald-800 dark:bg-green-950/40">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-[#166534]">
+              <p className="text-xs font-medium uppercase tracking-wide text-[#166534] dark:text-green-300">
                 Total Active Operators
               </p>
-              <p className="mt-2 text-3xl font-bold text-[#16A34A]">
+              <p className="mt-2 text-3xl font-bold text-[#16A34A] dark:text-green-400">
                 {stats.totalActiveOperators}
               </p>
             </div>
-            <div className="rounded-xl bg-[#DCFCE7] p-3 text-[#16A34A]">
+            <div className="rounded-xl bg-[#DCFCE7] p-3 text-[#16A34A] dark:bg-green-900/50 dark:text-green-400">
               <CheckCircle2 className="h-6 w-6" />
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-slate-700 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-[#64748B]">
+              <p className="text-xs font-medium uppercase tracking-wide text-[#64748B] dark:text-slate-400">
                 Inactive Operators
               </p>
-              <p className="mt-2 text-3xl font-bold text-[#475569]">
+              <p className="mt-2 text-3xl font-bold text-[#475569] dark:text-slate-300">
                 {stats.totalInactiveOperators}
               </p>
             </div>
-            <div className="rounded-xl bg-amber-100 p-3 text-amber-700">
+            <div className="rounded-xl bg-amber-100 p-3 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
               <XCircle className="h-6 w-6" />
             </div>
           </div>
@@ -343,22 +343,22 @@ export default function AdminOperatorsPage() {
 
       {/* Success Banner */}
       {success && (
-        <div className="rounded-2xl border border-green-200 bg-green-50 p-4">
+        <div className="rounded-2xl border border-green-200 bg-green-50 p-4 dark:border-green-800 dark:bg-green-950/40">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 shrink-0 text-green-600" size={20} />
+            <CheckCircle2 className="mt-0.5 shrink-0 text-green-600 dark:text-green-400" size={20} />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-green-800">{success}</p>
+              <p className="text-sm font-medium text-green-800 dark:text-green-200">{success}</p>
               {createdOperator && (
-                <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-green-200 bg-white px-4 py-2.5 text-sm">
-                  <span className="font-semibold text-slate-900">
+                <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-green-200 bg-white px-4 py-2.5 text-sm dark:border-green-800 dark:bg-slate-900">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">
                     {createdOperator.name}
                   </span>
-                  <span className="text-slate-600">{createdOperator.email}</span>
+                  <span className="text-slate-600 dark:text-slate-300">{createdOperator.email}</span>
                   <button
                     type="button"
                     onClick={() => void copyEmail()}
                     title="Copy email"
-                    className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+                    className="rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                   >
                     <Copy size={14} />
                   </button>
@@ -371,7 +371,7 @@ export default function AdminOperatorsPage() {
                 setSuccess("");
                 setCreatedOperator(null);
               }}
-              className="text-green-700"
+              className="text-green-700 dark:text-green-300"
             >
               <X size={18} />
             </button>
@@ -381,7 +381,7 @@ export default function AdminOperatorsPage() {
 
       {/* Error Banner */}
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300">
           <XCircle className="mt-0.5 shrink-0" size={18} />
           <p className="flex-1">{error}</p>
           <button type="button" onClick={() => setError("")}>
@@ -391,13 +391,13 @@ export default function AdminOperatorsPage() {
       )}
 
       {/* Operators List Table */}
-      <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
-        <div className="flex flex-col justify-between gap-3 border-b border-[#E2E8F0] p-5 sm:flex-row sm:items-center">
+      <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#E2E8F0] p-5 sm:flex-row sm:items-center dark:border-slate-700">
           <div>
-            <h2 className="text-base font-semibold text-[#14532D]">
+            <h2 className="text-base font-semibold text-[#14532D] dark:text-green-200">
               All Operators
             </h2>
-            <p className="mt-0.5 text-xs text-[#64748B]">
+            <p className="mt-0.5 text-xs text-[#64748B] dark:text-slate-400">
               {stats.totalActiveOperators} active out of {stats.totalOperators}{" "}
               total operators
             </p>
@@ -405,7 +405,7 @@ export default function AdminOperatorsPage() {
 
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B] dark:text-slate-400" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -438,7 +438,7 @@ export default function AdminOperatorsPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#E2E8F0] text-xs uppercase tracking-wider text-[#64748B]">
+                  <tr className="border-b border-[#E2E8F0] text-xs uppercase tracking-wider text-[#64748B] dark:border-slate-700 dark:text-slate-400">
                     <th className="py-3 pr-4 font-medium">Operator</th>
                     <th className="py-3 pr-4 font-medium">Phone</th>
                     <th className="py-3 pr-4 font-medium">Assigned Area</th>
@@ -447,26 +447,26 @@ export default function AdminOperatorsPage() {
                     <th className="py-3 text-right font-medium">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0]">
+                <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-700">
                   {operators.map((op) => (
                     <tr
                       key={op._id}
-                      className="transition-colors hover:bg-[#F0FDF4]/50"
+                      className="transition-colors hover:bg-[#F0FDF4]/50 dark:hover:bg-green-950/40"
                     >
                       <td className="py-3.5 pr-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-xs font-semibold text-[#14532D]">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-xs font-semibold text-[#14532D] dark:bg-green-900/50 dark:text-green-200">
                             {op.name.charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-medium text-[#1E293B]">
+                            <p className="font-medium text-[#1E293B] dark:text-slate-100">
                               {op.name}
                             </p>
-                            <p className="text-xs text-[#64748B]">{op.email}</p>
+                            <p className="text-xs text-[#64748B] dark:text-slate-400">{op.email}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3.5 pr-4 text-[#475569]">
+                      <td className="py-3.5 pr-4 text-[#475569] dark:text-slate-300">
                         {op.phone || "—"}
                       </td>
                       <td className="py-3.5 pr-4">
@@ -496,7 +496,7 @@ export default function AdminOperatorsPage() {
                         </Select>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="inline-flex min-w-9 justify-center rounded-full bg-[#DCFCE7] px-2.5 py-1 text-xs font-semibold text-[#14532D]">
+                        <span className="inline-flex min-w-9 justify-center rounded-full bg-[#DCFCE7] px-2.5 py-1 text-xs font-semibold text-[#14532D] dark:bg-green-900/50 dark:text-green-200">
                           {op.pendingWorkload ?? op.assignedRequestCount ?? 0}
                         </span>
                       </td>
@@ -516,7 +516,7 @@ export default function AdminOperatorsPage() {
                                 ? "Deactivate operator"
                                 : "Activate operator"
                             }
-                            className="rounded-lg border border-[#E2E8F0] p-2 text-[#475569] hover:border-green-200 hover:bg-green-50 hover:text-green-700 disabled:opacity-50"
+                            className="rounded-lg border border-[#E2E8F0] p-2 text-[#475569] hover:border-green-200 hover:bg-green-50 hover:text-green-700 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:border-green-800 dark:hover:bg-green-950/40 dark:hover:text-green-300"
                           >
                             <Power size={15} />
                           </button>
@@ -525,7 +525,7 @@ export default function AdminOperatorsPage() {
                             disabled={actionId === op._id}
                             onClick={() => setDeleteTarget(op)}
                             title="Delete or deactivate operator"
-                            className="rounded-lg border border-[#E2E8F0] p-2 text-[#475569] hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                            className="rounded-lg border border-[#E2E8F0] p-2 text-[#475569] hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:border-red-800 dark:hover:bg-red-950/40 dark:hover:text-red-400"
                           >
                             <Trash2 size={15} />
                           </button>
@@ -542,17 +542,17 @@ export default function AdminOperatorsPage() {
 
       {/* Create New Operator Form */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
-          <div className="border-b border-[#E2E8F0] px-6 py-5">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900">
+          <div className="border-b border-[#E2E8F0] px-6 py-5 dark:border-slate-700">
             <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-[#DCFCE7] p-2.5 text-[#16A34A]">
+              <div className="rounded-xl bg-[#DCFCE7] p-2.5 text-[#16A34A] dark:bg-green-900/50 dark:text-green-400">
                 <UserPlus size={20} />
               </div>
               <div>
-                <h2 className="font-bold text-[#14532D]">
+                <h2 className="font-bold text-[#14532D] dark:text-green-200">
                   Create New Operator
                 </h2>
-                <p className="mt-0.5 text-xs text-[#64748B]">
+                <p className="mt-0.5 text-xs text-[#64748B] dark:text-slate-400">
                   Add a new operator account with temporary credentials.
                 </p>
               </div>
@@ -641,7 +641,7 @@ export default function AdminOperatorsPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                   >
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
@@ -665,7 +665,7 @@ export default function AdminOperatorsPage() {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                   >
                     {showConfirmPassword ? (
                       <EyeOff size={17} />
@@ -694,12 +694,12 @@ export default function AdminOperatorsPage() {
                   </option>
                 ))}
               </Select>
-              <p className="mt-1.5 text-xs text-[#64748B]">
+              <p className="mt-1.5 text-xs text-[#64748B] dark:text-slate-400">
                 Required for automatic pickup-request assignment in this area.
               </p>
             </FormField>
 
-            <div className="flex flex-col-reverse gap-3 border-t border-[#E2E8F0] pt-5 sm:flex-row sm:justify-end">
+            <div className="flex flex-col-reverse gap-3 border-t border-[#E2E8F0] pt-5 sm:flex-row sm:justify-end dark:border-slate-700">
               <Button
                 type="button"
                 variant="outline"
@@ -788,7 +788,7 @@ function FormField({
 }) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-medium text-[#1E293B]">
+      <label className="mb-1.5 block text-sm font-medium text-[#1E293B] dark:text-slate-100">
         {label}
       </label>
       {children}

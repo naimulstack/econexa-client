@@ -50,16 +50,16 @@ const TYPE_ICON: Record<
 };
 
 const TYPE_ICON_STYLES: Record<NotificationType, string> = {
-  NEW_REQUEST: "bg-blue-50 text-blue-600",
-  REQUEST_SUBMITTED: "bg-blue-50 text-blue-600",
-  REQUEST_APPROVED: "bg-emerald-50 text-emerald-600",
-  REQUEST_REJECTED: "bg-red-50 text-red-600",
-  REQUEST_CANCELLED: "bg-red-50 text-red-600",
-  PICKUP_ASSIGNED: "bg-indigo-50 text-indigo-600",
-  PICKUP_SCHEDULED: "bg-violet-50 text-violet-600",
-  WASTE_COLLECTED: "bg-amber-50 text-amber-600",
-  PAYMENT_COMPLETED: "bg-emerald-50 text-emerald-600",
-  RECYCLING_COMPLETED: "bg-teal-50 text-teal-600",
+  NEW_REQUEST: "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400",
+  REQUEST_SUBMITTED: "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400",
+  REQUEST_APPROVED: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400",
+  REQUEST_REJECTED: "bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400",
+  REQUEST_CANCELLED: "bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400",
+  PICKUP_ASSIGNED: "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400",
+  PICKUP_SCHEDULED: "bg-violet-50 text-violet-600 dark:bg-violet-950/40 dark:text-violet-400",
+  WASTE_COLLECTED: "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400",
+  PAYMENT_COMPLETED: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400",
+  RECYCLING_COMPLETED: "bg-teal-50 text-teal-600 dark:bg-teal-950/40 dark:text-teal-400",
 };
 
 function getRelatedRequestId(
@@ -376,7 +376,7 @@ export function NotificationBell({ role, className }: NotificationBellProps) {
                 type="button"
                 onClick={() => void handleMarkAllRead()}
                 disabled={unreadCount === 0 || markingAll}
-                className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#16A34A] hover:bg-[#F0FDF4] disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-emerald-950/40"
+                className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#16A34A] hover:bg-[#F0FDF4] disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-emerald-950/40 dark:text-green-400"
               >
                 {markingAll ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -416,7 +416,7 @@ export function NotificationBell({ role, className }: NotificationBellProps) {
               </div>
             ) : loadError ? (
               <div className="px-4 py-8 text-center">
-                <p className="text-sm text-red-600">{loadError}</p>
+                <p className="text-sm text-red-600 dark:text-red-400">{loadError}</p>
                 <button
                   type="button"
                   onClick={() => void loadNotifications({ background: false })}
@@ -448,7 +448,7 @@ export function NotificationBell({ role, className }: NotificationBellProps) {
                     TYPE_ICON[notification.type] ?? ClipboardList;
                   const iconStyle =
                     TYPE_ICON_STYLES[notification.type] ??
-                    "bg-slate-100 text-slate-600";
+                    "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
                   const href = getNotificationHref(notification, role);
 
                   const content = (

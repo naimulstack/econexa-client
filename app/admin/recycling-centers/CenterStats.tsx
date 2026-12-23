@@ -40,23 +40,23 @@ export default function CenterStats({
       title: "Total Centers",
       value: totalCenters ?? centers.length,
       icon: Building2,
-      iconBg: "bg-blue-100",
-      iconColor: "text-blue-600",
+      iconBg: "bg-blue-100 dark:bg-blue-900/50",
+      iconColor: "text-blue-600 dark:text-blue-400",
       description: "Registered recycling centers",
     },
     {
       title: "Active Centers",
       value: activeCenters,
       icon: CheckCircle2,
-      iconBg: "bg-green-100",
-      iconColor: "text-green-600",
+      iconBg: "bg-green-100 dark:bg-green-900/50",
+      iconColor: "text-green-600 dark:text-green-400",
       description: "Currently operational",
     },
     {
       title: "Inactive Centers",
       value: inactiveCenters,
       icon: XCircle,
-      iconBg: "bg-red-100",
+      iconBg: "bg-red-100 dark:bg-red-900/50",
       iconColor: "text-red-500",
       description: "Currently unavailable",
     },
@@ -64,8 +64,8 @@ export default function CenterStats({
       title: "Areas Covered",
       value: coveredAreas,
       icon: MapPin,
-      iconBg: "bg-purple-100",
-      iconColor: "text-purple-600",
+      iconBg: "bg-purple-100 dark:bg-purple-900/50",
+      iconColor: "text-purple-600 dark:text-purple-400",
       description: "Unique service areas",
     },
   ];
@@ -78,15 +78,15 @@ export default function CenterStats({
         return (
           <div
             key={stat.title}
-            className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+            className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-500">
+                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                   {stat.title}
                 </p>
 
-                <h3 className="mt-2 text-3xl font-bold tracking-tight text-[#14532D]">
+                <h3 className="mt-2 text-3xl font-bold tracking-tight text-[#14532D] dark:text-green-200">
                   {stat.value}
                 </h3>
               </div>
@@ -100,7 +100,7 @@ export default function CenterStats({
               </div>
             </div>
 
-            <p className="mt-4 text-xs text-slate-500">
+            <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
               {stat.description}
             </p>
           </div>

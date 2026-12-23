@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bot, MessageCircle, Send, X } from "lucide-react";
 
+import { sendChatMessage } from "@/lib/api/chat";
 import { cn } from "@/lib/utils";
 
 type Message = { role: "user" | "assistant"; content: string };
@@ -46,7 +47,7 @@ export function ChatWidget() {
     return null;
   }
 
-  const sendMessage = (raw: string) => {
+  const sendMessage = async (raw: string) => {
     const content = raw.trim();
     if (!content || isTyping) return;
 
@@ -54,23 +55,28 @@ export function ChatWidget() {
     setInput("");
     setIsTyping(true);
 
-    // TODO: replace this placeholder with the backend chat API call.
-    setTimeout(() => {
+    try {
+      const chat = await sendChatMessage(content);
+      setMessages((prev) => [...prev, { role: "assistant", content: chat.reply }]);
+    } catch (error) {
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
           content:
-            "Thanks for your message! I'm not connected to the backend yet — coming soon. Meanwhile, you can request a pickup from your dashboard or explore our services.",
+            error instanceof Error
+              ? error.message
+              : "Sorry, something went wrong. Please try again.",
         },
       ]);
+    } finally {
       setIsTyping(false);
-    }, 1200);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    sendMessage(input);
+    void sendMessage(input);
   };
 
   return (
@@ -158,7 +164,7 @@ export function ChatWidget() {
                   <button
                     key={suggestion}
                     type="button"
-                    onClick={() => sendMessage(suggestion)}
+                    onClick={() => void sendMessage(suggestion)}
                     className="rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-3 py-1.5 text-xs font-medium text-[#14532D] transition hover:bg-[#DCFCE7] dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 dark:hover:bg-emerald-950"
                   >
                     {suggestion}
@@ -178,7 +184,7 @@ export function ChatWidget() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about recycling..."
                 aria-label="Type your message"
-                className="h-10 flex-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm text-[#1E293B] placeholder:text-[#64748B] focus:border-[#16A34A] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="h-10 flex-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm text-[#1E293B] placeholder:text-[#64748B] focus:border-[#16A34A] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
               <button
                 type="submit"

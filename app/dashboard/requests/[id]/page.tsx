@@ -199,8 +199,8 @@ export default function RequestDetailsPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
-          <Loader2 className="mx-auto mb-3 h-9 w-9 animate-spin text-green-600" />
-          <p className="text-sm text-slate-500">Loading request details...</p>
+          <Loader2 className="mx-auto mb-3 h-9 w-9 animate-spin text-green-600 dark:text-green-400" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">Loading request details...</p>
         </div>
       </div>
     );
@@ -209,7 +209,7 @@ export default function RequestDetailsPage() {
   if (!request) {
     return (
       <div className="mx-auto max-w-4xl">
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm font-semibold text-red-700">
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm font-semibold text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300">
           <div className="flex items-center gap-2">
             <AlertCircle size={19} />
             {error || "Request not found."}
@@ -218,7 +218,7 @@ export default function RequestDetailsPage() {
 
         <Link
           href="/dashboard/requests"
-          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-green-700 hover:text-green-800"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-green-700 hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
         >
           <ArrowLeft size={17} />
           Back to My Requests
@@ -254,16 +254,16 @@ export default function RequestDetailsPage() {
         <div>
           <Link
             href="/dashboard/requests"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-green-700 hover:text-green-800"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-green-700 hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
           >
             <ArrowLeft size={17} />
             Back to My Requests
           </Link>
 
-          <h1 className="mt-4 text-2xl font-bold text-green-950 sm:text-3xl">
+          <h1 className="mt-4 text-2xl font-bold text-green-950 sm:text-3xl dark:text-green-100">
             {request.requestNumber}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Submitted on {formatDate(request.createdAt)}
           </p>
         </div>
@@ -275,7 +275,7 @@ export default function RequestDetailsPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300">
           <AlertCircle size={18} />
           {error}
         </div>
@@ -285,18 +285,18 @@ export default function RequestDetailsPage() {
         <section
           className={
             paymentCompleted
-              ? "rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 shadow-sm"
-              : "rounded-2xl border border-amber-200 bg-amber-50/70 p-5 shadow-sm"
+              ? "rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/40"
+              : "rounded-2xl border border-amber-200 bg-amber-50/70 p-5 shadow-sm dark:border-amber-800 dark:bg-amber-950/40"
           }
         >
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="flex items-center gap-2 text-base font-bold text-slate-800">
+                <h2 className="flex items-center gap-2 text-base font-bold text-slate-800 dark:text-slate-100">
                   {paymentCompleted ? (
-                    <CheckCircle2 size={19} className="text-emerald-600" />
+                    <CheckCircle2 size={19} className="text-emerald-600 dark:text-emerald-400" />
                   ) : (
-                    <CreditCard size={19} className="text-amber-600" />
+                    <CreditCard size={19} className="text-amber-600 dark:text-amber-400" />
                   )}
                   {paymentCompleted ? "Payment Receipt" : "Payment Due"}
                 </h2>
@@ -304,17 +304,17 @@ export default function RequestDetailsPage() {
                   status={paymentCompleted ? "PAID" : "PENDING"}
                 />
                 {!paymentCompleted && (
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
                     Payment Pending
                   </span>
                 )}
                 {paymentCompleted && (
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
                     Payment Successful
                   </span>
                 )}
               </div>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
                 {paymentCompleted
                   ? "Your payment has been verified successfully. Thank you for keeping waste recycling on track."
                   : "Waste collection is complete and your final bill is ready. Pay securely through the EcoNexa payment gateway."}
@@ -331,48 +331,48 @@ export default function RequestDetailsPage() {
           </div>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-white/70 bg-white/80 p-4">
-              <p className="text-xs font-medium text-slate-500">Request ID</p>
-              <p className="mt-1 font-bold text-green-800">
+            <div className="rounded-xl border border-white/70 bg-white/80 p-4 dark:bg-slate-900/80">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Request ID</p>
+              <p className="mt-1 font-bold text-green-800 dark:text-green-200">
                 {request.requestNumber}
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/70 bg-white/80 p-4">
-              <p className="text-xs font-medium text-slate-500">
+            <div className="rounded-xl border border-white/70 bg-white/80 p-4 dark:bg-slate-900/80">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Actual Collected Weight
               </p>
-              <p className="mt-1 font-bold text-slate-800">
+              <p className="mt-1 font-bold text-slate-800 dark:text-slate-100">
                 {totalActualWeight.toFixed(2)} kg
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/70 bg-white/80 p-4">
-              <p className="text-xs font-medium text-slate-500">
+            <div className="rounded-xl border border-white/70 bg-white/80 p-4 dark:bg-slate-900/80">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Final Payable Amount
               </p>
-              <p className="mt-1 font-bold text-green-700">
+              <p className="mt-1 font-bold text-green-700 dark:text-green-300">
                 {formatMoney(payableAmount)}
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/70 bg-white/80 p-4">
-              <p className="text-xs font-medium text-slate-500">
+            <div className="rounded-xl border border-white/70 bg-white/80 p-4 dark:bg-slate-900/80">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {paymentCompleted ? "Paid Amount" : "Payment Status"}
               </p>
-              <p className="mt-1 font-bold text-slate-800">
+              <p className="mt-1 font-bold text-slate-800 dark:text-slate-100">
                 {paymentCompleted ? formatMoney(paidAmount) : "Awaiting Payment"}
               </p>
             </div>
           </div>
 
-          <div className="mt-4 overflow-hidden rounded-xl border border-slate-200/80 bg-white">
-            <div className="border-b border-slate-100 px-4 py-2.5">
+          <div className="mt-4 overflow-hidden rounded-xl border border-slate-200/80 bg-white dark:border-slate-800/80 dark:bg-slate-900">
+            <div className="border-b border-slate-100 px-4 py-2.5 dark:border-slate-800">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
                 Waste Categories &amp; Pricing
               </p>
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {request.items.map((item) => {
                 const actualWeight = Number(item.actualWeightKg || 0);
                 const itemFee =
@@ -386,15 +386,15 @@ export default function RequestDetailsPage() {
                     className="flex flex-col justify-between gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center"
                   >
                     <div>
-                      <p className="font-semibold text-slate-800">
+                      <p className="font-semibold text-slate-800 dark:text-slate-100">
                         {item.categoryNameSnapshot}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                         {actualWeight.toFixed(2)} kg ×{" "}
                         {formatMoney(Number(item.unitPriceSnapshot || 0))}/kg
                       </p>
                     </div>
-                    <p className="font-semibold text-green-700">
+                    <p className="font-semibold text-green-700 dark:text-green-300">
                       {formatMoney(itemFee)}
                     </p>
                   </div>
@@ -404,28 +404,28 @@ export default function RequestDetailsPage() {
           </div>
 
           {paymentCompleted && (
-            <div className="mt-4 grid gap-3 rounded-xl border border-emerald-200 bg-white p-4 text-sm sm:grid-cols-3">
+            <div className="mt-4 grid gap-3 rounded-xl border border-emerald-200 bg-white p-4 text-sm sm:grid-cols-3 dark:border-emerald-800 dark:bg-slate-900">
               <div>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Transaction ID
                 </p>
-                <p className="mt-1 break-all font-semibold text-slate-800">
+                <p className="mt-1 break-all font-semibold text-slate-800 dark:text-slate-100">
                   {payment?.tranId ?? "—"}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Payment Date
                 </p>
-                <p className="mt-1 font-semibold text-slate-800">
+                <p className="mt-1 font-semibold text-slate-800 dark:text-slate-100">
                   {formatDateTime(paidAt)}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Paid Amount
                 </p>
-                <p className="mt-1 font-semibold text-emerald-700">
+                <p className="mt-1 font-semibold text-emerald-700 dark:text-emerald-300">
                   {formatMoney(paidAmount)}
                 </p>
               </div>
@@ -435,40 +435,40 @@ export default function RequestDetailsPage() {
       )}
 
       <div className="grid gap-5 md:grid-cols-2">
-        <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
-            <Package size={18} className="text-green-600" />
+        <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100">
+            <Package size={18} className="text-green-600 dark:text-green-400" />
             Pickup Summary
           </div>
 
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-slate-500">Estimated Weight</dt>
-              <dd className="font-semibold text-slate-800">
+              <dt className="text-slate-500 dark:text-slate-400">Estimated Weight</dt>
+              <dd className="font-semibold text-slate-800 dark:text-slate-100">
                 {totalEstimatedWeight.toFixed(2)} kg
               </dd>
             </div>
 
             {totalActualWeight > 0 && (
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Actual Weight</dt>
-                <dd className="font-semibold text-slate-800">
+                <dt className="text-slate-500 dark:text-slate-400">Actual Weight</dt>
+                <dd className="font-semibold text-slate-800 dark:text-slate-100">
                   {totalActualWeight.toFixed(2)} kg
                 </dd>
               </div>
             )}
 
             <div className="flex justify-between gap-4">
-              <dt className="text-slate-500">Estimated Fee</dt>
-              <dd className="font-semibold text-slate-800">
+              <dt className="text-slate-500 dark:text-slate-400">Estimated Fee</dt>
+              <dd className="font-semibold text-slate-800 dark:text-slate-100">
                 {formatMoney(request.estimatedFee)}
               </dd>
             </div>
 
             {Number(request.finalFee || 0) > 0 && (
-              <div className="flex justify-between gap-4 border-t border-slate-100 pt-3">
-                <dt className="font-semibold text-slate-700">Final Fee</dt>
-                <dd className="font-bold text-green-700">
+              <div className="flex justify-between gap-4 border-t border-slate-100 pt-3 dark:border-slate-800">
+                <dt className="font-semibold text-slate-700 dark:text-slate-200">Final Fee</dt>
+                <dd className="font-bold text-green-700 dark:text-green-300">
                   {formatMoney(request.finalFee)}
                 </dd>
               </div>
@@ -476,9 +476,9 @@ export default function RequestDetailsPage() {
           </dl>
         </div>
 
-        <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
-            <CalendarDays size={18} className="text-green-600" />
+        <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100">
+            <CalendarDays size={18} className="text-green-600 dark:text-green-400" />
             Pickup Schedule
           </div>
 
@@ -486,8 +486,8 @@ export default function RequestDetailsPage() {
             <div className="flex items-start gap-2">
               <CalendarDays size={16} className="mt-0.5 shrink-0 text-slate-400" />
               <div>
-                <p className="text-xs text-slate-500">Preferred Date</p>
-                <p className="mt-0.5 font-semibold text-slate-700">
+                <p className="text-xs text-slate-500 dark:text-slate-400">Preferred Date</p>
+                <p className="mt-0.5 font-semibold text-slate-700 dark:text-slate-200">
                   {formatDate(request.preferredDate)}
                 </p>
               </div>
@@ -496,15 +496,15 @@ export default function RequestDetailsPage() {
             <div className="flex items-start gap-2">
               <Clock size={16} className="mt-0.5 shrink-0 text-slate-400" />
               <div>
-                <p className="text-xs text-slate-500">Preferred Time Slot</p>
-                <p className="mt-0.5 font-semibold text-slate-700">
+                <p className="text-xs text-slate-500 dark:text-slate-400">Preferred Time Slot</p>
+                <p className="mt-0.5 font-semibold text-slate-700 dark:text-slate-200">
                   {request.preferredTimeSlot.replace(/_/g, " ")}
                 </p>
               </div>
             </div>
 
             {request.confirmedPickupDate && (
-              <div className="rounded-xl bg-green-50 p-3 text-xs text-green-800">
+              <div className="rounded-xl bg-green-50 p-3 text-xs text-green-800 dark:bg-green-950/40 dark:text-green-200">
                 Confirmed pickup: {formatDate(request.confirmedPickupDate)}
                 {request.confirmedTimeSlot
                   ? ` · ${request.confirmedTimeSlot}`
@@ -515,20 +515,20 @@ export default function RequestDetailsPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-        <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
-          <MapPin size={18} className="text-green-600" />
+      <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100">
+          <MapPin size={18} className="text-green-600 dark:text-green-400" />
           Pickup Address
         </div>
 
-        <p className="mt-3 text-sm text-slate-600">{request.pickupAddress}</p>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{request.pickupAddress}</p>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           Area: {getAreaLabel(request.areaId)}
         </p>
 
         {request.instructions && (
-          <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600">
-            <span className="font-semibold text-slate-700">
+          <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
               Special instructions:{" "}
             </span>
             {request.instructions}
@@ -536,15 +536,15 @@ export default function RequestDetailsPage() {
         )}
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-        <div className="border-b border-slate-100 p-5">
-          <h2 className="flex items-center gap-2 text-sm font-bold text-slate-800">
-            <Recycle size={18} className="text-green-600" />
+      <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="border-b border-slate-100 p-5 dark:border-slate-800">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100">
+            <Recycle size={18} className="text-green-600 dark:text-green-400" />
             Waste Items
           </h2>
         </div>
 
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
           {request.items.map((item) => {
             const itemWeight =
               Number(item.actualWeightKg || 0) > 0
@@ -561,14 +561,14 @@ export default function RequestDetailsPage() {
                 className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center"
               >
                 <div>
-                  <p className="font-semibold text-slate-800">
+                  <p className="font-semibold text-slate-800 dark:text-slate-100">
                     {item.categoryNameSnapshot}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     {itemWeight} kg × ৳{item.unitPriceSnapshot}/kg
                   </p>
                   {item.description && (
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       {item.description}
                     </p>
                   )}
@@ -576,7 +576,7 @@ export default function RequestDetailsPage() {
 
                 <div className="flex items-center gap-3 sm:text-right">
                   <StatusBadge status={item.processingStatus} />
-                  <p className="font-bold text-green-700">
+                  <p className="font-bold text-green-700 dark:text-green-300">
                     {formatMoney(itemPrice)}
                   </p>
                 </div>
@@ -587,14 +587,14 @@ export default function RequestDetailsPage() {
       </div>
 
       {request.cancellationReason && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300">
           Cancellation reason: {request.cancellationReason}
         </div>
       )}
 
       {request.statusHistory.length > 0 && (
-        <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold text-slate-800">Status Timeline</h2>
+        <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">Status Timeline</h2>
 
           <div className="mt-4 space-y-4">
             {request.statusHistory.map((log, index) => (
@@ -608,7 +608,7 @@ export default function RequestDetailsPage() {
                     </span>
                   </div>
                   {log.note && (
-                    <p className="mt-1 text-sm text-slate-600">{log.note}</p>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{log.note}</p>
                   )}
                 </div>
               </div>
@@ -622,7 +622,7 @@ export default function RequestDetailsPage() {
           <button
             type="button"
             onClick={() => router.push("/dashboard/requests")}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-900"
           >
             Back to Requests
           </button>
@@ -631,7 +631,7 @@ export default function RequestDetailsPage() {
             type="button"
             onClick={() => setCancelModalOpen(true)}
             disabled={cancelling}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:bg-slate-900 dark:text-red-400 dark:hover:bg-red-950/40"
           >
             {cancelling ? (
               <Loader2 size={17} className="animate-spin" />

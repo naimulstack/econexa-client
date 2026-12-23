@@ -236,13 +236,13 @@ export default function AdminAreasPage() {
         className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
       >
         <div>
-          <p className="text-sm font-medium text-[#16A34A]">
+          <p className="text-sm font-medium text-[#16A34A] dark:text-green-400">
             Admin Management
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-[#14532D] sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold text-[#14532D] sm:text-3xl dark:text-green-200">
             Area Management
           </h1>
-          <p className="mt-1 text-sm text-[#64748B]">
+          <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
             Manage service areas and control waste collection coverage.
           </p>
         </div>
@@ -261,8 +261,8 @@ export default function AdminAreasPage() {
         <div
           className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium ${
             toast.type === "success"
-              ? "border-emerald-200 bg-[#F0FDF4] text-[#166534]"
-              : "border-red-200 bg-red-50 text-red-700"
+              ? "border-emerald-200 bg-[#F0FDF4] text-[#166534] dark:border-emerald-800 dark:bg-green-950/40 dark:text-green-300"
+              : "border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300"
           }`}
         >
           <div className="flex items-center gap-2">
@@ -287,10 +287,10 @@ export default function AdminAreasPage() {
       )}
 
       {/* Search & Filters */}
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-slate-900">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_170px_170px_auto]">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B] dark:text-slate-400" />
             <Input
               value={search}
               onChange={(e) => {
@@ -348,12 +348,12 @@ export default function AdminAreasPage() {
       </div>
 
       {/* Table / States */}
-      <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
-        <div className="border-b border-[#E2E8F0] px-5 py-4">
-          <h2 className="text-base font-semibold text-[#14532D]">
+      <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900">
+        <div className="border-b border-[#E2E8F0] px-5 py-4 dark:border-slate-700">
+          <h2 className="text-base font-semibold text-[#14532D] dark:text-green-200">
             Service Areas
           </h2>
-          <p className="mt-0.5 text-xs text-[#64748B]">
+          <p className="mt-0.5 text-xs text-[#64748B] dark:text-slate-400">
             Showing {paginatedAreas.length} of {filteredAreas.length} matching
             areas
           </p>
@@ -409,7 +409,7 @@ export default function AdminAreasPage() {
 
         {/* Pagination */}
         {!loading && !error && filteredAreas.length > 0 && (
-          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] px-5 py-4 text-xs text-[#64748B] sm:flex-row">
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] px-5 py-4 text-xs text-[#64748B] sm:flex-row dark:border-slate-700 dark:text-slate-400">
             <span>
               Page {safePage} of {totalPages} · {filteredAreas.length} total
               areas
@@ -464,25 +464,25 @@ export default function AdminAreasPage() {
       >
         {viewingArea && (
           <div className="space-y-4 text-sm">
-            <div className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-              <span className="text-[#64748B]">Status</span>
+            <div className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-slate-700 dark:bg-slate-950">
+              <span className="text-[#64748B] dark:text-slate-400">Status</span>
               <Badge variant={viewingArea.isActive ? "default" : "warning"}>
                 {viewingArea.isActive ? "Active" : "Inactive"}
               </Badge>
             </div>
 
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-[#64748B]">
+              <p className="text-xs font-medium uppercase tracking-wide text-[#64748B] dark:text-slate-400">
                 Description
               </p>
-              <p className="mt-1 text-[#1E293B]">
+              <p className="mt-1 text-[#1E293B] dark:text-slate-100">
                 {viewingArea.description || "No description provided."}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 border-t border-[#E2E8F0] pt-3 text-xs text-[#64748B]">
+            <div className="grid grid-cols-2 gap-3 border-t border-[#E2E8F0] pt-3 text-xs text-[#64748B] dark:border-slate-700 dark:text-slate-400">
               <div>
-                <p className="font-medium text-[#1E293B]">Created</p>
+                <p className="font-medium text-[#1E293B] dark:text-slate-100">Created</p>
                 <p className="mt-0.5">
                   {new Date(viewingArea.createdAt).toLocaleDateString("en-GB", {
                     day: "2-digit",
@@ -492,7 +492,7 @@ export default function AdminAreasPage() {
                 </p>
               </div>
               <div>
-                <p className="font-medium text-[#1E293B]">Last Updated</p>
+                <p className="font-medium text-[#1E293B] dark:text-slate-100">Last Updated</p>
                 <p className="mt-0.5">
                   {new Date(viewingArea.updatedAt).toLocaleDateString("en-GB", {
                     day: "2-digit",

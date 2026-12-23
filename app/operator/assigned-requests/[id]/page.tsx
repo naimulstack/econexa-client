@@ -230,12 +230,12 @@ export default function OperatorRequestDetailsPage() {
         <div>
           <Link
             href="/operator/assigned-requests"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#16A34A] hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#16A34A] hover:underline dark:text-green-400"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Assigned Requests
           </Link>
-          <h1 className="mt-2 font-mono text-2xl font-bold text-[#14532D]">
+          <h1 className="mt-2 font-mono text-2xl font-bold text-[#14532D] dark:text-green-200">
             {request.requestNumber}
           </h1>
         </div>
@@ -249,26 +249,26 @@ export default function OperatorRequestDetailsPage() {
       <Card>
         <CardContent className="grid gap-4 p-5 sm:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold uppercase text-[#64748B]">
+            <p className="text-xs font-semibold uppercase text-[#64748B] dark:text-slate-400">
               Customer
             </p>
-            <p className="mt-1 font-semibold text-[#1E293B]">
+            <p className="mt-1 font-semibold text-[#1E293B] dark:text-slate-100">
               {request.customerId?.name ?? "—"}
             </p>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#64748B] dark:text-slate-400">
               {request.customerId?.phone} · {request.customerId?.email}
             </p>
           </div>
           <div className="flex items-start gap-2">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A]" />
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A] dark:text-green-400" />
             <div>
-              <p className="text-xs font-semibold uppercase text-[#64748B]">
+              <p className="text-xs font-semibold uppercase text-[#64748B] dark:text-slate-400">
                 Pickup Address
               </p>
-              <p className="mt-1 text-sm text-[#1E293B]">
+              <p className="mt-1 text-sm text-[#1E293B] dark:text-slate-100">
                 {request.pickupAddress}
               </p>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#64748B] dark:text-slate-400">
                 Area: {request.areaId?.name ?? "—"}
               </p>
             </div>
@@ -282,7 +282,7 @@ export default function OperatorRequestDetailsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <CalendarClock className="h-5 w-5 text-[#2563EB]" />
+              <CalendarClock className="h-5 w-5 text-[#2563EB] dark:text-blue-400" />
               Confirm Pickup Schedule
             </CardTitle>
           </CardHeader>
@@ -323,7 +323,7 @@ export default function OperatorRequestDetailsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <PackageCheck className="h-5 w-5 text-[#16A34A]" />
+              <PackageCheck className="h-5 w-5 text-[#16A34A] dark:text-green-400" />
               Record Actual Collected Weights
             </CardTitle>
           </CardHeader>
@@ -332,13 +332,13 @@ export default function OperatorRequestDetailsPage() {
               {request.items.map((item) => (
                 <div
                   key={item.categoryId}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-[#E2E8F0] p-4 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-[#E2E8F0] p-4 sm:flex-row sm:items-center dark:border-slate-700"
                 >
                   <div>
-                    <p className="font-semibold text-[#1E293B]">
+                    <p className="font-semibold text-[#1E293B] dark:text-slate-100">
                       {item.categoryNameSnapshot}
                     </p>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-[#64748B] dark:text-slate-400">
                       Est: {item.estimatedWeightKg} kg · Saved Price: ৳
                       {item.unitPriceSnapshot}/kg
                     </p>
@@ -358,7 +358,7 @@ export default function OperatorRequestDetailsPage() {
                       }
                       className="w-32"
                     />
-                    <span className="text-xs text-[#64748B]">kg</span>
+                    <span className="text-xs text-[#64748B] dark:text-slate-400">kg</span>
                   </div>
                 </div>
               ))}
@@ -387,7 +387,7 @@ export default function OperatorRequestDetailsPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Recycle className="h-5 w-5 text-[#16A34A]" />
+              <Recycle className="h-5 w-5 text-[#16A34A] dark:text-green-400" />
               Waste Sorting &amp; Recycling
             </CardTitle>
             {allProcessed && (
@@ -405,10 +405,10 @@ export default function OperatorRequestDetailsPage() {
             {request.items.map((item) => (
               <div
                 key={item.categoryId}
-                className="space-y-3 rounded-xl border border-[#E2E8F0] p-4"
+                className="space-y-3 rounded-xl border border-[#E2E8F0] p-4 dark:border-slate-700"
               >
                 <div className="flex items-center justify-between">
-                  <p className="font-semibold text-[#1E293B]">
+                  <p className="font-semibold text-[#1E293B] dark:text-slate-100">
                     {item.categoryNameSnapshot} ({item.actualWeightKg} kg
                     collected)
                   </p>

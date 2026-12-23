@@ -33,6 +33,7 @@ import {
 } from "recharts";
 
 import { useAuth } from "@/hooks/useAuth";
+import { useChartTheme } from "@/components/shared/useChartTheme";
 import { getAuthToken } from "@/lib/auth-client";
 import {
   getCustomerCategoryStats,
@@ -181,22 +182,23 @@ function readableStatus(status?: string) {
 
 function getStatusStyle(status?: string) {
   const styles: Record<string, string> = {
-    REQUESTED: "bg-blue-100 text-blue-700",
-    APPROVED: "bg-green-100 text-green-700",
-    PICKUP_ASSIGNED: "bg-purple-100 text-purple-700",
-    REJECTED: "bg-red-100 text-red-700",
-    SCHEDULED: "bg-violet-100 text-violet-700",
-    COLLECTED: "bg-teal-100 text-teal-700",
-    AWAITING_PAYMENT: "bg-amber-100 text-amber-700",
-    PAID: "bg-emerald-100 text-emerald-700",
-    COMPLETED: "bg-green-100 text-green-700",
-    CANCELLED: "bg-slate-100 text-slate-600",
+    REQUESTED: "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
+    APPROVED: "bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300",
+    PICKUP_ASSIGNED: "bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300",
+    REJECTED: "bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300",
+    SCHEDULED: "bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300",
+    COLLECTED: "bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300",
+    AWAITING_PAYMENT: "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300",
+    PAID: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300",
+    COMPLETED: "bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300",
+    CANCELLED: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
   };
 
-  return styles[status || ""] || "bg-slate-100 text-slate-600";
+  return styles[status || ""] || "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
 }
 
 export default function CustomerDashboardPage() {
+  const chart = useChartTheme();
   const { userProfile } = useAuth();
 
   const [summary, setSummary] = useState<CustomerDashboardSummary>(EMPTY_SUMMARY);
@@ -298,42 +300,42 @@ export default function CustomerDashboardPage() {
       value: summary.totalRequests.toLocaleString("en-BD"),
       description: "All pickup requests",
       icon: ClipboardList,
-      color: "bg-green-100 text-green-700",
+      color: "bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300",
     },
     {
       title: "Pending Requests",
       value: summary.pendingRequests.toLocaleString("en-BD"),
       description: "Waiting for approval",
       icon: Clock3,
-      color: "bg-amber-100 text-amber-700",
+      color: "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300",
     },
     {
       title: "Scheduled Requests",
       value: summary.scheduledRequests.toLocaleString("en-BD"),
       description: "Pickup scheduled",
       icon: CalendarDays,
-      color: "bg-violet-100 text-violet-700",
+      color: "bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300",
     },
     {
       title: "Completed Requests",
       value: summary.completedRequests.toLocaleString("en-BD"),
       description: "Successfully completed",
       icon: CheckCircle2,
-      color: "bg-blue-100 text-blue-700",
+      color: "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
     },
     {
       title: "Waste Collected",
       value: formatWeight(summary.totalWasteCollected),
       description: "Total collected waste",
       icon: Recycle,
-      color: "bg-teal-100 text-teal-700",
+      color: "bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300",
     },
     {
       title: "Total Amount Paid",
       value: formatMoney(summary.totalAmountPaid),
       description: "Successful payments",
       icon: Wallet,
-      color: "bg-emerald-100 text-emerald-700",
+      color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300",
     },
   ];
 
@@ -341,8 +343,8 @@ export default function CustomerDashboardPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
-          <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-green-600" />
-          <p className="font-medium text-slate-600">
+          <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-green-600 dark:text-green-400" />
+          <p className="font-medium text-slate-600 dark:text-slate-300">
             Loading your dashboard...
           </p>
         </div>
@@ -359,16 +361,16 @@ export default function CustomerDashboardPage() {
         className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
       >
         <div>
-          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-green-600">
+          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-green-600 dark:text-green-400">
             <Leaf size={17} />
             EcoNexa Customer Portal
           </div>
 
-          <h1 className="text-2xl font-bold text-green-950 sm:text-3xl">
+          <h1 className="text-2xl font-bold text-green-950 sm:text-3xl dark:text-green-100">
             Welcome back{userProfile?.name ? `, ${userProfile.name}` : ""}!
           </h1>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
             Manage your waste collection and track your environmental impact.
           </p>
         </div>
@@ -378,7 +380,7 @@ export default function CustomerDashboardPage() {
             type="button"
             onClick={() => void handleRefresh()}
             disabled={refreshing}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <RefreshCw
               size={16}
@@ -399,7 +401,7 @@ export default function CustomerDashboardPage() {
 
       {/* ERROR MESSAGE */}
       {error && (
-        <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 sm:flex-row sm:items-center sm:justify-between dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
           <div className="flex items-start gap-2">
             <AlertCircle size={19} className="mt-0.5 shrink-0" />
             <p>{error}</p>
@@ -443,7 +445,7 @@ export default function CustomerDashboardPage() {
 
             <Link
               href="/dashboard/request-pickup"
-              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-green-800 transition hover:bg-green-50"
+              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-green-800 transition hover:bg-green-50 dark:bg-slate-900 dark:text-green-200 dark:hover:bg-green-950/40"
             >
               Schedule a Pickup
               <ArrowRight size={17} />
@@ -459,8 +461,8 @@ export default function CustomerDashboardPage() {
       {/* STATISTICS */}
       <section>
         <div className="mb-4">
-          <h2 className="text-xl font-bold text-green-950">Your Overview</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <h2 className="text-xl font-bold text-green-950 dark:text-green-100">Your Overview</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Your activity and collection statistics
           </p>
         </div>
@@ -475,14 +477,14 @@ export default function CustomerDashboardPage() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
-                className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-sm font-medium text-slate-500">
+                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                       {stat.title}
                     </p>
-                    <h3 className="mt-3 text-2xl font-bold text-slate-900">
+                    <h3 className="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-100">
                       {stat.value}
                     </h3>
                     <p className="mt-2 text-xs text-slate-400">
@@ -503,12 +505,12 @@ export default function CustomerDashboardPage() {
       {/* CHARTS */}
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         {/* MONTHLY WASTE CHART */}
-        <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm xl:col-span-2">
+        <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm xl:col-span-2 dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-6">
-            <h2 className="text-lg font-bold text-green-950">
+            <h2 className="text-lg font-bold text-green-950 dark:text-green-100">
               Waste Collection Overview
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Your monthly collected waste
             </p>
           </div>
@@ -541,18 +543,18 @@ export default function CustomerDashboardPage() {
                   <CartesianGrid
                     strokeDasharray="3 3"
                     vertical={false}
-                    stroke="#E2E8F0"
+                    stroke={chart.gridStroke}
                   />
 
                   <XAxis
                     dataKey="label"
-                    tick={{ fontSize: 12, fill: "#64748B" }}
+                    tick={{ fontSize: 12, fill: chart.tickFill }}
                     axisLine={false}
                     tickLine={false}
                   />
 
                   <YAxis
-                    tick={{ fontSize: 12, fill: "#64748B" }}
+                    tick={{ fontSize: 12, fill: chart.tickFill }}
                     axisLine={false}
                     tickLine={false}
                     width={55}
@@ -563,10 +565,9 @@ export default function CustomerDashboardPage() {
                       `${Number(value).toLocaleString()} kg`,
                       "Collected",
                     ]}
-                    contentStyle={{
-                      borderRadius: "12px",
-                      border: "1px solid #E2E8F0",
-                    }}
+                    contentStyle={chart.tooltipContentStyle}
+                    labelStyle={chart.tooltipLabelStyle}
+                    itemStyle={chart.tooltipItemStyle}
                   />
 
                   <Area
@@ -586,9 +587,9 @@ export default function CustomerDashboardPage() {
         </div>
 
         {/* CATEGORY CHART */}
-        <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-          <h2 className="text-lg font-bold text-green-950">Waste Categories</h2>
-          <p className="mt-1 text-sm text-slate-500">
+        <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-lg font-bold text-green-950 dark:text-green-100">Waste Categories</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Category-wise collected waste
           </p>
 
@@ -619,6 +620,9 @@ export default function CustomerDashboardPage() {
                       `${Number(value).toLocaleString()} kg`,
                       "Weight",
                     ]}
+                  contentStyle={chart.tooltipContentStyle}
+                    labelStyle={chart.tooltipLabelStyle}
+                    itemStyle={chart.tooltipItemStyle}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -642,12 +646,12 @@ export default function CustomerDashboardPage() {
                           CHART_COLORS[index % CHART_COLORS.length],
                       }}
                     />
-                    <span className="font-medium text-slate-600">
+                    <span className="font-medium text-slate-600 dark:text-slate-300">
                       {item.category}
                     </span>
                   </div>
 
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-slate-800 dark:text-slate-100">
                     {formatWeight(item.totalWeight)}
                   </span>
                 </div>
@@ -658,20 +662,20 @@ export default function CustomerDashboardPage() {
       </section>
 
       {/* RECENT REQUESTS */}
-      <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
+      <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center dark:border-slate-800">
           <div>
-            <h2 className="text-lg font-bold text-green-950">
+            <h2 className="text-lg font-bold text-green-950 dark:text-green-100">
               Recent Pickup Requests
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Track your latest waste collection requests
             </p>
           </div>
 
           <Link
             href="/dashboard/requests"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-green-600 hover:text-green-700"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300"
           >
             View All
             <ArrowRight size={16} />
@@ -681,7 +685,7 @@ export default function CustomerDashboardPage() {
         {recentRequests.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                 <tr>
                   <th className="px-5 py-4 font-semibold">Request ID</th>
                   <th className="px-5 py-4 font-semibold">Categories</th>
@@ -693,7 +697,7 @@ export default function CustomerDashboardPage() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {recentRequests.map((request, index) => {
                   const categories = request.items
                     ?.map((item) => item.categoryNameSnapshot)
@@ -715,25 +719,25 @@ export default function CustomerDashboardPage() {
                   return (
                     <tr
                       key={request._id || request.requestNumber || index}
-                      className="transition hover:bg-green-50/50"
+                      className="transition hover:bg-green-50/50 dark:hover:bg-green-950/40"
                     >
-                      <td className="px-5 py-4 font-semibold text-green-700">
+                      <td className="px-5 py-4 font-semibold text-green-700 dark:text-green-300">
                         {request.requestNumber || "N/A"}
                       </td>
 
-                      <td className="max-w-[190px] truncate px-5 py-4 text-slate-600">
+                      <td className="max-w-[190px] truncate px-5 py-4 text-slate-600 dark:text-slate-300">
                         {categories || "N/A"}
                       </td>
 
-                      <td className="px-5 py-4 font-medium text-slate-700">
+                      <td className="px-5 py-4 font-medium text-slate-700 dark:text-slate-200">
                         {formatWeight(weight)}
                       </td>
 
-                      <td className="px-5 py-4 font-medium text-slate-700">
+                      <td className="px-5 py-4 font-medium text-slate-700 dark:text-slate-200">
                         {formatMoney(amount)}
                       </td>
 
-                      <td className="px-5 py-4 text-slate-500">
+                      <td className="px-5 py-4 text-slate-500 dark:text-slate-400">
                         {formatDate(request.createdAt)}
                       </td>
 
@@ -746,7 +750,7 @@ export default function CustomerDashboardPage() {
                       </td>
 
                       <td className="px-5 py-4">
-                        <span className="text-xs font-semibold text-slate-600">
+                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                           {readableStatus(request.paymentStatus)}
                         </span>
                       </td>
@@ -775,7 +779,7 @@ export default function CustomerDashboardPage() {
 
       {/* QUICK ACTIONS */}
       <section>
-        <h2 className="mb-4 text-xl font-bold text-green-950">Quick Actions</h2>
+        <h2 className="mb-4 text-xl font-bold text-green-950 dark:text-green-100">Quick Actions</h2>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <QuickAction
@@ -809,8 +813,8 @@ export default function CustomerDashboardPage() {
       </section>
 
       {/* FOOTER NOTE */}
-      <div className="rounded-xl border border-green-100 bg-green-50 p-4 text-center">
-        <p className="text-sm font-medium text-green-800">
+      <div className="rounded-xl border border-green-100 bg-green-50 p-4 text-center dark:border-green-900 dark:bg-green-950/40">
+        <p className="text-sm font-medium text-green-800 dark:text-green-200">
           <Leaf className="mr-1 inline-block" size={16} />
           Thank you for helping build a cleaner and greener tomorrow!
         </p>
@@ -822,11 +826,11 @@ export default function CustomerDashboardPage() {
 function EmptyState({ message }: { message: string }) {
   return (
     <div className="flex h-full min-h-[150px] flex-col items-center justify-center text-center">
-      <div className="mb-3 rounded-full bg-green-50 p-4">
+      <div className="mb-3 rounded-full bg-green-50 p-4 dark:bg-green-950/40">
         <Recycle className="text-green-500" size={28} />
       </div>
 
-      <p className="max-w-xs text-sm text-slate-500">{message}</p>
+      <p className="max-w-xs text-sm text-slate-500 dark:text-slate-400">{message}</p>
     </div>
   );
 }
@@ -845,25 +849,25 @@ function QuickAction({
   return (
     <Link
       href={href}
-      className="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-green-200 hover:shadow-md"
+      className="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-green-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-green-800"
     >
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-600 transition group-hover:bg-green-600 group-hover:text-white">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-600 transition group-hover:bg-green-600 group-hover:text-white dark:bg-green-950/40 dark:text-green-400">
         {icon}
       </div>
 
       <div className="min-w-0 flex-1">
-        <h3 className="font-bold text-slate-800 group-hover:text-green-700">
+        <h3 className="font-bold text-slate-800 group-hover:text-green-700 dark:text-slate-100 dark:group-hover:text-green-300">
           {title}
         </h3>
 
-        <p className="mt-1 text-xs leading-5 text-slate-500">
+        <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
           {description}
         </p>
       </div>
 
       <ArrowRight
         size={17}
-        className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-green-600"
+        className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-green-600 dark:group-hover:text-green-400"
       />
     </Link>
   );

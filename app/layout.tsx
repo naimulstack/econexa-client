@@ -36,7 +36,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn("antialiased", fontMono.variable, "font-sans", poppins.variable)}
     >
-      <body className="min-h-screen bg-[#F8FAFC] text-[#1E293B] antialiased">
+      <body className="min-h-screen bg-[#F8FAFC] text-[#1E293B] antialiased dark:bg-slate-950 dark:text-slate-100">
         <ThemeProvider>
           {children}
           <Footer />

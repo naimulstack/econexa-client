@@ -74,7 +74,7 @@ export default function ServicesSection() {
 
                 <Link
                   href="/services"
-                  className="inline-flex items-center gap-2 font-semibold text-green-600 transition-colors hover:text-green-700 dark:text-green-400"
+                  className="inline-flex items-center gap-2 font-semibold text-green-600 transition-colors hover:text-green-700 dark:text-green-400 dark:hover:text-green-300"
                 >
                   Explore Service
                   <ArrowUpRight size={18} />

@@ -80,7 +80,7 @@ export function Navbar() {
                   variant="outline"
                   className="border-[#16A34A]/30 text-[#14532D] hover:bg-[#F0FDF4] dark:border-emerald-800 dark:text-emerald-200 dark:hover:bg-emerald-950/50"
                 >
-                  <LayoutDashboard className="mr-1.5 h-4 w-4 text-[#16A34A]" />
+                  <LayoutDashboard className="mr-1.5 h-4 w-4 text-[#16A34A] dark:text-green-400" />
                   Dashboard
                 </Button>
               </Link>
@@ -98,20 +98,20 @@ export function Navbar() {
                       className="h-6 w-6 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#DCFCE7] text-xs font-semibold text-[#14532D]">
+                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#DCFCE7] text-xs font-semibold text-[#14532D] dark:bg-green-900/50 dark:text-green-200">
                       {userProfile.name.charAt(0).toUpperCase()}
                     </div>
                   )}
                   <span className="max-w-[120px] truncate">
                     {userProfile.name}
                   </span>
-                  <ChevronDown className="h-4 w-4 text-[#64748B]" />
+                  <ChevronDown className="h-4 w-4 text-[#64748B] dark:text-slate-400" />
                 </button>
 
                 {dropdownOpen && (
                   <div
                     onMouseLeave={() => setDropdownOpen(false)}
-                    className="absolute right-0 mt-2 w-52 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+                    className="absolute right-0 mt-2 w-52 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg animate-in fade-in zoom-in-95 duration-150 dark:border-slate-700 dark:bg-slate-900"
                   >
                     <div className="border-b border-[#E2E8F0] px-3 py-2 dark:border-slate-800">
                       <p className="truncate text-sm font-medium text-[#1E293B] dark:text-slate-100">
@@ -124,7 +124,7 @@ export function Navbar() {
                     <Link
                       href={profileHref}
                       onClick={() => setDropdownOpen(false)}
-                      className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#475569] hover:bg-[#F0FDF4] hover:text-[#14532D] dark:text-slate-300 dark:hover:bg-slate-800"
+                      className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#475569] hover:bg-[#F0FDF4] hover:text-[#14532D] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-green-200"
                     >
                       <User className="h-4 w-4" />
                       Profile
@@ -135,7 +135,7 @@ export function Navbar() {
                         setDropdownOpen(false);
                         void logout();
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 dark:text-red-400"
                     >
                       <LogOut className="h-4 w-4" />
                       Logout
@@ -186,7 +186,7 @@ export function Navbar() {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="border-t border-[#E2E8F0] bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-950 md:hidden">
+        <div className="border-t border-[#E2E8F0] bg-white px-4 py-4 animate-in fade-in slide-in-from-top-2 duration-200 dark:border-slate-800 dark:bg-slate-950 md:hidden">
           <nav className="flex flex-col gap-1">
             {PUBLIC_LINKS.map((item) => {
               const active = pathname === item.href;
@@ -219,7 +219,7 @@ export function Navbar() {
                       className="h-9 w-9 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#DCFCE7] text-sm font-semibold text-[#14532D]">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#DCFCE7] text-sm font-semibold text-[#14532D] dark:bg-green-900/50 dark:text-green-200">
                       {userProfile.name.charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -252,7 +252,7 @@ export function Navbar() {
                     setMobileOpen(false);
                     void logout();
                   }}
-                  className="w-full text-red-600 hover:bg-red-50"
+                  className="w-full text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
                 >
                   Logout
                 </Button>

@@ -219,13 +219,13 @@ export default function AdminCategoriesPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="text-sm font-medium text-green-700">
+          <p className="text-sm font-medium text-green-700 dark:text-green-300">
             Admin Management
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-slate-100">
             Waste Categories
           </h1>
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
             Manage recyclable waste categories and their collection prices.
           </p>
         </div>
@@ -241,7 +241,7 @@ export default function AdminCategoriesPage() {
 
       {/* Notifications */}
       {success && (
-        <div className="flex items-center justify-between rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+        <div className="flex items-center justify-between rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
           <span>{success}</span>
           <button onClick={() => setSuccess("")}>
             <X size={16} />
@@ -250,7 +250,7 @@ export default function AdminCategoriesPage() {
       )}
 
       {error && !isDialogOpen && (
-        <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300">
           <span>{error}</span>
           <button onClick={() => setError("")}>
             <X size={16} />
@@ -281,7 +281,7 @@ export default function AdminCategoriesPage() {
       </div>
 
       {/* Filters */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_180px_180px_auto]">
           <div className="relative">
             <Search
@@ -295,7 +295,7 @@ export default function AdminCategoriesPage() {
                 setPage(1);
               }}
               placeholder="Search category..."
-              className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
+              className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100 dark:border-slate-800 dark:focus:ring-green-900"
             />
           </div>
 
@@ -305,7 +305,7 @@ export default function AdminCategoriesPage() {
               setStatus(event.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-green-500"
+            className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-green-500 dark:border-slate-800"
           >
             <option value="">All Status</option>
             <option value="true">Active</option>
@@ -318,7 +318,7 @@ export default function AdminCategoriesPage() {
               setSort(event.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-green-500"
+            className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-green-500 dark:border-slate-800"
           >
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
@@ -328,7 +328,7 @@ export default function AdminCategoriesPage() {
 
           <button
             onClick={fetchCategories}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
           >
             <RefreshCw size={16} />
             Refresh
@@ -337,37 +337,37 @@ export default function AdminCategoriesPage() {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
           <div>
-            <h2 className="font-semibold text-slate-900">
+            <h2 className="font-semibold text-slate-900 dark:text-slate-100">
               All Categories
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               {total} categories found
             </p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex min-h-64 items-center justify-center gap-2 text-sm text-slate-500">
+          <div className="flex min-h-64 items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400">
             <Loader2 className="animate-spin" size={20} />
             Loading categories...
           </div>
         ) : categories.length === 0 ? (
           <div className="flex min-h-64 flex-col items-center justify-center px-5 text-center">
             <Package size={38} className="text-slate-300" />
-            <h3 className="mt-3 font-semibold text-slate-800">
+            <h3 className="mt-3 font-semibold text-slate-800 dark:text-slate-100">
               No categories found
             </h3>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Try changing your search or create a new category.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                 <tr>
                   <th className="px-5 py-4 font-semibold">Category</th>
                   <th className="px-5 py-4 font-semibold">Price / KG</th>
@@ -379,35 +379,35 @@ export default function AdminCategoriesPage() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {categories.map((category) => (
-                  <tr key={category._id} className="hover:bg-green-50/30">
+                  <tr key={category._id} className="hover:bg-green-50/30 dark:hover:bg-green-950/40">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         {category.imageUrl ? (
                           <img
                             src={category.imageUrl}
                             alt={category.name}
-                            className="h-12 w-12 rounded-xl border border-slate-100 object-cover"
+                            className="h-12 w-12 rounded-xl border border-slate-100 object-cover dark:border-slate-800"
                           />
                         ) : (
-                          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-green-600">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-green-600 dark:bg-green-950/40 dark:text-green-400">
                             <ImageIcon size={20} />
                           </div>
                         )}
 
                         <div>
-                          <p className="font-semibold text-slate-800">
+                          <p className="font-semibold text-slate-800 dark:text-slate-100">
                             {category.name}
                           </p>
-                          <p className="mt-1 max-w-xs truncate text-xs text-slate-500">
+                          <p className="mt-1 max-w-xs truncate text-xs text-slate-500 dark:text-slate-400">
                             {category.description}
                           </p>
                         </div>
                       </div>
                     </td>
 
-                    <td className="px-5 py-4 font-semibold text-slate-800">
+                    <td className="px-5 py-4 font-semibold text-slate-800 dark:text-slate-100">
                       ৳{category.pricePerKg}{" "}
                       <span className="font-normal text-slate-400">
                         / kg
@@ -421,7 +421,7 @@ export default function AdminCategoriesPage() {
                           .map((example) => (
                             <span
                               key={example}
-                              className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600"
+                              className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                             >
                               {example}
                             </span>
@@ -438,8 +438,8 @@ export default function AdminCategoriesPage() {
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-semibold ${
                           category.isActive
-                            ? "bg-green-100 text-green-700"
-                            : "bg-slate-100 text-slate-500"
+                            ? "bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300"
+                            : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
                         }`}
                       >
                         {category.isActive ? "Active" : "Inactive"}
@@ -451,7 +451,7 @@ export default function AdminCategoriesPage() {
                         <button
                           onClick={() => openEditDialog(category)}
                           title="Edit category"
-                          className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-green-200 hover:bg-green-50 hover:text-green-700"
+                          className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-green-200 hover:bg-green-50 hover:text-green-700 dark:border-slate-800 dark:text-slate-300 dark:hover:border-green-800 dark:hover:bg-green-950/40 dark:hover:text-green-300"
                         >
                           <Pencil size={16} />
                         </button>
@@ -459,7 +459,7 @@ export default function AdminCategoriesPage() {
                         <button
                           onClick={() => setDeleteTarget(category)}
                           title="Delete or deactivate category"
-                          className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                          className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-slate-800 dark:text-slate-300 dark:hover:border-red-800 dark:hover:bg-red-950/40 dark:hover:text-red-400"
                         >
                           <Trash2 size={16} />
                         </button>
@@ -473,8 +473,8 @@ export default function AdminCategoriesPage() {
         )}
 
         {/* Pagination */}
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row">
-          <p className="text-xs text-slate-500">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row dark:border-slate-800">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Page {page} of {totalPages} · {total} total categories
           </p>
 
@@ -482,19 +482,19 @@ export default function AdminCategoriesPage() {
             <button
               disabled={page <= 1 || loading}
               onClick={() => setPage((current) => current - 1)}
-              className="rounded-lg border border-slate-200 p-2 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-slate-200 p-2 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:text-slate-300"
             >
               <ChevronLeft size={17} />
             </button>
 
-            <span className="min-w-8 text-center text-sm font-medium text-slate-700">
+            <span className="min-w-8 text-center text-sm font-medium text-slate-700 dark:text-slate-200">
               {page}
             </span>
 
             <button
               disabled={page >= totalPages || loading}
               onClick={() => setPage((current) => current + 1)}
-              className="rounded-lg border border-slate-200 p-2 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-slate-200 p-2 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:text-slate-300"
             >
               <ChevronRight size={17} />
             </button>
@@ -504,21 +504,21 @@ export default function AdminCategoriesPage() {
 
       {/* Create / Edit Dialog */}
       {isDialogOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
-          <div className="my-auto w-full max-w-2xl rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 animate-in fade-in duration-200">
+          <div className="my-auto w-full max-w-2xl rounded-2xl bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-200 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 dark:border-slate-800">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                   {editingCategory ? "Edit Category" : "Create Category"}
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   Add the waste category details below.
                 </p>
               </div>
 
               <button
                 onClick={() => setIsDialogOpen(false)}
-                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <X size={20} />
               </button>
@@ -526,7 +526,7 @@ export default function AdminCategoriesPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4 p-6">
               {error && (
-                <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
                   {error}
                 </div>
               )}
@@ -605,7 +605,7 @@ export default function AdminCategoriesPage() {
                 />
               </FormField>
 
-              <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-slate-50 p-4">
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-slate-50 p-4 dark:bg-slate-900">
                 <input
                   type="checkbox"
                   checked={Boolean(form.isActive)}
@@ -615,20 +615,20 @@ export default function AdminCategoriesPage() {
                   className="h-4 w-4 accent-green-600"
                 />
                 <span>
-                  <span className="block text-sm font-semibold text-slate-800">
+                  <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
                     Active Category
                   </span>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
                     Customers can select this category when active.
                   </span>
                 </span>
               </label>
 
-              <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setIsDialogOpen(false)}
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
                 >
                   Cancel
                 </button>
@@ -691,7 +691,7 @@ function FormField({
 }) {
   return (
     <div>
-      <label className="mb-2 block text-sm font-semibold text-slate-700">
+      <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
         {label}
       </label>
       {children}
@@ -711,18 +711,18 @@ function StatCard({
   color: "blue" | "green" | "orange";
 }) {
   const styles = {
-    blue: "bg-blue-50 text-blue-600",
-    green: "bg-green-50 text-green-600",
-    orange: "bg-orange-50 text-orange-600",
+    blue: "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400",
+    green: "bg-green-50 text-green-600 dark:bg-green-950/40 dark:text-green-400",
+    orange: "bg-orange-50 text-orange-600 dark:bg-orange-950/40 dark:text-orange-400",
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-500">{title}</p>
+        <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{title}</p>
         <div className={`rounded-xl p-2.5 ${styles[color]}`}>{icon}</div>
       </div>
-      <p className="mt-3 text-3xl font-bold text-slate-900">{value}</p>
+      <p className="mt-3 text-3xl font-bold text-slate-900 dark:text-slate-100">{value}</p>
     </div>
   );
 }
