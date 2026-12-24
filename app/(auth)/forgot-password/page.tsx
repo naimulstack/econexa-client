@@ -1,9 +1,8 @@
+"use client"
 
-"use client";
-
-import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useState } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,166 +13,160 @@ import {
   Mail,
   ShieldCheck,
   Sparkles,
-} from "lucide-react";
-import { authClient } from "@/lib/auth-client";
+} from "lucide-react"
+import { authClient } from "@/lib/auth-client"
 
-type Step = "email" | "otp" | "password";
+type Step = "email" | "otp" | "password"
 
 export default function ForgotPasswordPage() {
-  const router = useRouter();
+  const router = useRouter()
 
-  const [step, setStep] = useState<Step>("email");
-  const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [step, setStep] = useState<Step>("email")
+  const [email, setEmail] = useState("")
+  const [otp, setOtp] = useState("")
+  const [password, setPassword] = useState("")
+  const [confirmPassword, setConfirmPassword] = useState("")
 
-  const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+  const [loading, setLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("")
+  const [successMessage, setSuccessMessage] = useState("")
 
   const clearMessages = () => {
-    setErrorMessage("");
-    setSuccessMessage("");
-  };
+    setErrorMessage("")
+    setSuccessMessage("")
+  }
 
   // Step 1: Send OTP
   const handleSendOTP = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    clearMessages();
+    e.preventDefault()
+    clearMessages()
 
     if (!email.trim()) {
-      setErrorMessage("Please enter your email address.");
-      return;
+      setErrorMessage("Please enter your email address.")
+      return
     }
 
-    setLoading(true);
+    setLoading(true)
 
     try {
       const { error } = await authClient.emailOtp.requestPasswordReset({
         email: email.trim(),
-      });
+      })
 
       if (error) {
-        throw new Error(error.message || "Failed to send OTP.");
+        throw new Error(error.message || "Failed to send OTP.")
       }
 
-      setStep("otp");
-      setSuccessMessage("A verification code has been sent to your email.");
+      setStep("otp")
+      setSuccessMessage("A verification code has been sent to your email.")
     } catch (error) {
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "Something went wrong. Please try again.",
-      );
+          : "Something went wrong. Please try again."
+      )
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   // Step 2: Verify OTP
   const handleVerifyOTP = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    clearMessages();
+    e.preventDefault()
+    clearMessages()
 
     if (!/^\d{6}$/.test(otp)) {
-      setErrorMessage("Please enter a valid 6-digit OTP.");
-      return;
+      setErrorMessage("Please enter a valid 6-digit OTP.")
+      return
     }
 
-    setLoading(true);
+    setLoading(true)
 
     try {
       const { error } = await authClient.emailOtp.checkVerificationOtp({
         email: email.trim(),
         type: "forget-password",
         otp,
-      });
+      })
 
       if (error) {
-        throw new Error(error.message || "Invalid verification code.");
+        throw new Error(error.message || "Invalid verification code.")
       }
 
-      setStep("password");
-      setSuccessMessage("Email verified successfully. Set your new password.");
+      setStep("password")
+      setSuccessMessage("Email verified successfully. Set your new password.")
     } catch (error) {
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "OTP verification failed. Please try again.",
-      );
+          : "OTP verification failed. Please try again."
+      )
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   // Step 3: Reset Password
-  const handleResetPassword = async (
-    e: React.FormEvent<HTMLFormElement>,
-  ) => {
-    e.preventDefault();
-    clearMessages();
+  const handleResetPassword = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    clearMessages()
 
     if (password.length < 8) {
-      setErrorMessage("Password must be at least 8 characters long.");
-      return;
+      setErrorMessage("Password must be at least 8 characters long.")
+      return
     }
 
     if (password !== confirmPassword) {
-      setErrorMessage("Passwords do not match.");
-      return;
+      setErrorMessage("Passwords do not match.")
+      return
     }
 
-    setLoading(true);
+    setLoading(true)
 
     try {
       const { error } = await authClient.emailOtp.resetPassword({
         email: email.trim(),
         otp,
         password,
-      });
+      })
 
       if (error) {
-        throw new Error(error.message || "Failed to reset password.");
+        throw new Error(error.message || "Failed to reset password.")
       }
 
-      setSuccessMessage("Your password has been reset successfully.");
+      setSuccessMessage("Your password has been reset successfully.")
 
       setTimeout(() => {
-        router.push("/login?reset=success");
-      }, 1200);
+        router.push("/login?reset=success")
+      }, 1200)
     } catch (error) {
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "Password reset failed. Please try again.",
-      );
+          : "Password reset failed. Please try again."
+      )
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
-  const stepNumber =
-    step === "email" ? 1 : step === "otp" ? 2 : 3;
+  const stepNumber = step === "email" ? 1 : step === "otp" ? 2 : 3
 
   const steps = [
     { number: 1, label: "Email" },
     { number: 2, label: "Verify" },
     { number: 3, label: "Password" },
-  ];
+  ]
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F0FDF4] px-4 py-12 text-slate-800 transition-colors dark:bg-[#07130D] dark:text-white">
       {/* Background decorations */}
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-green-300/20 blur-3xl dark:bg-green-500/10" />
-      <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-emerald-300/20 blur-3xl dark:bg-emerald-500/10" />
+      <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-green-300/20 blur-3xl dark:bg-green-500/10" />
+      <div className="pointer-events-none absolute -right-32 -bottom-32 h-96 w-96 rounded-full bg-emerald-300/20 blur-3xl dark:bg-emerald-500/10" />
 
       <div className="relative w-full max-w-md">
         {/* Brand */}
-        <Link
-          href="/"
-          className="mb-8 flex items-center justify-center gap-2"
-        >
+        <Link href="/" className="mb-8 flex items-center justify-center gap-2">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#16A34A] text-white shadow-lg shadow-green-600/20">
             <svg
               viewBox="0 0 24 24"
@@ -207,7 +200,7 @@ export default function ForgotPasswordPage() {
 
           {/* Heading */}
           <div className="mb-7 text-center">
-            <div className="mb-2 flex items-center justify-center gap-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#16A34A]">
+            <div className="mb-2 flex items-center justify-center gap-1 text-xs font-semibold tracking-[0.2em] text-[#16A34A] uppercase">
               <Sparkles size={13} />
               Account Recovery
             </div>
@@ -233,10 +226,7 @@ export default function ForgotPasswordPage() {
           {/* Step Indicator */}
           <div className="mb-8 flex items-center justify-between">
             {steps.map((item, index) => (
-              <div
-                key={item.number}
-                className="flex flex-1 items-center"
-              >
+              <div key={item.number} className="flex flex-1 items-center">
                 <div className="flex flex-col items-center gap-2">
                   <div
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition-all ${
@@ -309,7 +299,7 @@ export default function ForgotPasswordPage() {
                 <div className="relative">
                   <Mail
                     size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="absolute top-1/2 left-4 -translate-y-1/2 text-slate-400"
                   />
 
                   <input
@@ -320,7 +310,7 @@ export default function ForgotPasswordPage() {
                     placeholder="you@example.com"
                     autoComplete="email"
                     required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-sm outline-none transition focus:border-[#16A34A] focus:ring-2 focus:ring-green-500/10 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-500"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pr-4 pl-12 text-sm transition outline-none focus:border-[#16A34A] focus:ring-2 focus:ring-green-500/10 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-500"
                   />
                 </div>
               </div>
@@ -359,7 +349,7 @@ export default function ForgotPasswordPage() {
                 <div className="relative">
                   <KeyRound
                     size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="absolute top-1/2 left-4 -translate-y-1/2 text-slate-400"
                   />
 
                   <input
@@ -374,7 +364,7 @@ export default function ForgotPasswordPage() {
                     }
                     placeholder="Enter 6-digit OTP"
                     required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-center text-lg font-bold tracking-[0.4em] outline-none transition focus:border-[#16A34A] focus:ring-2 focus:ring-green-500/10 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pr-4 pl-12 text-center text-lg font-bold tracking-[0.4em] transition outline-none focus:border-[#16A34A] focus:ring-2 focus:ring-green-500/10 dark:border-white/10 dark:bg-white/5 dark:text-white"
                   />
                 </div>
 
@@ -404,9 +394,9 @@ export default function ForgotPasswordPage() {
               <button
                 type="button"
                 onClick={() => {
-                  clearMessages();
-                  setOtp("");
-                  setStep("email");
+                  clearMessages()
+                  setOtp("")
+                  setStep("email")
                 }}
                 className="flex w-full items-center justify-center gap-2 py-2 text-sm font-medium text-slate-500 transition hover:text-[#16A34A] dark:text-slate-400"
               >
@@ -430,7 +420,7 @@ export default function ForgotPasswordPage() {
                 <div className="relative">
                   <LockKeyhole
                     size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="absolute top-1/2 left-4 -translate-y-1/2 text-slate-400"
                   />
 
                   <input
@@ -442,7 +432,7 @@ export default function ForgotPasswordPage() {
                     autoComplete="new-password"
                     minLength={8}
                     required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-sm outline-none transition focus:border-[#16A34A] focus:ring-2 focus:ring-green-500/10 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pr-4 pl-12 text-sm transition outline-none focus:border-[#16A34A] focus:ring-2 focus:ring-green-500/10 dark:border-white/10 dark:bg-white/5 dark:text-white"
                   />
                 </div>
 
@@ -462,7 +452,7 @@ export default function ForgotPasswordPage() {
                 <div className="relative">
                   <LockKeyhole
                     size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="absolute top-1/2 left-4 -translate-y-1/2 text-slate-400"
                   />
 
                   <input
@@ -473,7 +463,7 @@ export default function ForgotPasswordPage() {
                     placeholder="Confirm new password"
                     autoComplete="new-password"
                     required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-sm outline-none transition focus:border-[#16A34A] focus:ring-2 focus:ring-green-500/10 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pr-4 pl-12 text-sm transition outline-none focus:border-[#16A34A] focus:ring-2 focus:ring-green-500/10 dark:border-white/10 dark:bg-white/5 dark:text-white"
                   />
                 </div>
               </div>
@@ -516,5 +506,5 @@ export default function ForgotPasswordPage() {
         </p>
       </div>
     </main>
-  );
+  )
 }

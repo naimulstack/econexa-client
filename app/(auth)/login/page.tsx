@@ -1,38 +1,38 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
-import { BrandLogo } from "@/components/shared/BrandLogo";
+import { useEffect, useState } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import { toast } from "sonner"
+import { Loader2 } from "lucide-react"
+import { BrandLogo } from "@/components/shared/BrandLogo"
 
-import { Button } from "@/components/ui/button";
-import { apiClient } from "@/lib/apiClient";
+import { Button } from "@/components/ui/button"
+import { apiClient } from "@/lib/apiClient"
 import {
   authClient,
   getAuthToken,
   getDashboardPath,
   signInWithGoogle,
-} from "@/lib/auth-client";
-import { GoogleIcon } from "@/components/shared/GoogleIcon";
-import type { UserProfileData } from "@/hooks/useAuth";
+} from "@/lib/auth-client"
+import { GoogleIcon } from "@/components/shared/GoogleIcon"
+import type { UserProfileData } from "@/hooks/useAuth"
 
 const loginSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
-});
+})
 
-type LoginFormValues = z.infer<typeof loginSchema>;
+type LoginFormValues = z.infer<typeof loginSchema>
 
 export default function LoginPage() {
-  const router = useRouter();
-  const { data: session } = authClient.useSession();
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [googleLoading, setGoogleLoading] = useState(false);
+  const router = useRouter()
+  const { data: session } = authClient.useSession()
+  const [serverError, setServerError] = useState<string | null>(null)
+  const [googleLoading, setGoogleLoading] = useState(false)
 
   const {
     register,
@@ -40,83 +40,82 @@ export default function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-  });
+  })
 
   useEffect(() => {
-    if (!session?.user) return;
-    let active = true;
+    if (!session?.user) return
+    let active = true
 
-    (async () => {
-      const token = await getAuthToken();
-      if (!token || !active) return;
+    ;(async () => {
+      const token = await getAuthToken()
+      if (!token || !active) return
       try {
-        const res = await apiClient<UserProfileData>("/users/me", { token });
+        const res = await apiClient<UserProfileData>("/users/me", { token })
         if (active) {
-          router.replace(getDashboardPath(res.data.role));
+          router.replace(getDashboardPath(res.data.role))
         }
       } catch {
         // Stay on login if profile fetch fails
       }
-    })();
+    })()
 
     return () => {
-      active = false;
-    };
-  }, [router, session?.user]);
+      active = false
+    }
+  }, [router, session?.user])
 
   const onSubmit = async (values: LoginFormValues) => {
-    setServerError(null);
+    setServerError(null)
     const { error } = await authClient.signIn.email({
       email: values.email,
       password: values.password,
-    });
+    })
 
     if (error) {
-      const msg = error.message ?? "Invalid email or password";
-      setServerError(msg);
-      toast.error(msg);
-      return;
+      const msg = error.message ?? "Invalid email or password"
+      setServerError(msg)
+      toast.error(msg)
+      return
     }
 
-    const token = await getAuthToken();
+    const token = await getAuthToken()
     if (!token) {
-      const msg = "Session established, but failed to obtain JWT token";
-      setServerError(msg);
-      toast.error(msg);
-      return;
+      toast.success("Signed in successfully!")
+      window.location.assign("/dashboard")
+      return
     }
 
     try {
-      const res = await apiClient<UserProfileData>("/users/me", { token });
-      toast.success(`Welcome back, ${res.data.name}!`);
-      router.push(getDashboardPath(res.data.role));
+      const res = await apiClient<UserProfileData>("/users/me", { token })
+      toast.success(`Welcome back, ${res.data.name}!`)
+      window.location.assign(getDashboardPath(res.data.role))
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : "Failed to load user profile";
-      setServerError(msg);
-      toast.error(msg);
+        err instanceof Error ? err.message : "Failed to load user profile"
+      setServerError(msg)
+      toast.error(msg)
     }
-  };
+  }
 
   const handleGoogleLogin = async () => {
-    setServerError(null);
-    setGoogleLoading(true);
+    setServerError(null)
+    setGoogleLoading(true)
     try {
-      const { error } = await signInWithGoogle();
+      const { error } = await signInWithGoogle()
       if (error) {
-        const msg = error.message ?? "Google sign-in is currently unavailable";
-        setServerError(msg);
-        toast.error(msg);
-        setGoogleLoading(false);
+        const msg = error.message ?? "Google sign-in is currently unavailable"
+        setServerError(msg)
+        toast.error(msg)
+        setGoogleLoading(false)
       }
       // On success the Better Auth client redirects the browser to Google.
     } catch {
-      const msg = "Google sign-in is currently unavailable";
-      setServerError(msg);
-      toast.error(msg);
-      setGoogleLoading(false);
+      const msg = "Google sign-in is currently unavailable"
+      setServerError(msg)
+      toast.error(msg)
+      setGoogleLoading(false)
     }
-  };
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-4 dark:bg-slate-950">
@@ -146,7 +145,9 @@ export default function LoginPage() {
               {...register("email")}
             />
             {errors.email && (
-              <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.email.message}</p>
+              <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                {errors.email.message}
+              </p>
             )}
           </div>
 
@@ -229,5 +230,5 @@ export default function LoginPage() {
         </p>
       </div>
     </main>
-  );
+  )
 }

@@ -67,11 +67,11 @@ export function Navbar() {
         </nav>
 
         {/* Auth / Profile / Theme Actions */}
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden min-w-[260px] items-center justify-end gap-2.5 md:flex">
           <ThemeToggle />
 
           {isLoading ? (
-            <div className="h-9 w-28 animate-pulse rounded-lg bg-[#E2E8F0] dark:bg-slate-800" />
+            <div className="h-9 w-48 animate-pulse rounded-lg bg-[#E2E8F0] dark:bg-slate-800" />
           ) : isAuthenticated && userProfile ? (
             <>
               <NotificationBell role={userProfile.role} />

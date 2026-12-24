@@ -1,4 +1,3 @@
-
 "use client"
 
 import Image from "next/image"
@@ -24,8 +23,7 @@ const services = [
     title: "Smart Waste Collection",
     description:
       "Schedule convenient waste pickups from your home or business through an organized collection process.",
-    image:
-      "https://plus.unsplash.com/premium_photo-1661963024527-c855211ad31d",
+    image: "https://plus.unsplash.com/premium_photo-1661963024527-c855211ad31d",
     features: [
       "Easy online pickup requests",
       "Preferred pickup scheduling",
@@ -40,24 +38,21 @@ const services = [
     title: "Recycling Management",
     description:
       "Encourage responsible recycling by separating waste and tracking recyclable materials.",
-    image:
-      "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b",
+    image: "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b",
     features: [
       "Waste category management",
       "Actual weight recording",
       "Recycling progress tracking",
       "Responsible waste processing",
     ],
-    color:
-      "bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400",
+    color: "bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400",
   },
   {
     icon: BrainCircuit,
     title: "AI Recycling Assistance",
     description:
       "Get intelligent guidance about waste categories, recycling methods and sustainable practices.",
-    image:
-      "https://images.unsplash.com/photo-1677442136019-21780ecad995",
+    image: "https://images.unsplash.com/photo-1677442136019-21780ecad995",
     features: [
       "Waste category guidance",
       "Recycling recommendations",
@@ -72,16 +67,14 @@ const services = [
     title: "Environmental Awareness",
     description:
       "Discover simple ways to reduce waste and develop sustainable everyday habits.",
-    image:
-      "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09",
+    image: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09",
     features: [
       "Waste segregation education",
       "Plastic reduction tips",
       "Composting awareness",
       "Sustainable lifestyle guidance",
     ],
-    color:
-      "bg-teal-100 text-teal-600 dark:bg-teal-500/10 dark:text-teal-400",
+    color: "bg-teal-100 text-teal-600 dark:bg-teal-500/10 dark:text-teal-400",
   },
 ]
 

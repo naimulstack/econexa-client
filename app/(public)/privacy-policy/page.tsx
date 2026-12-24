@@ -1,4 +1,3 @@
-
 import Link from "next/link"
 import {
   ShieldCheck,
@@ -124,8 +123,8 @@ export default function PrivacyPolicyPage() {
   return (
     <main className="min-h-screen bg-white text-slate-800 dark:bg-slate-950 dark:text-slate-200">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-green-50 via-white to-emerald-50 px-4 py-20 dark:from-green-950/40 dark:via-slate-950 dark:to-slate-900 sm:py-28">
-        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-green-200/40 blur-3xl dark:bg-green-500/10" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-green-50 via-white to-emerald-50 px-4 py-20 sm:py-28 dark:from-green-950/40 dark:via-slate-950 dark:to-slate-900">
+        <div className="absolute -top-20 -right-20 h-72 w-72 rounded-full bg-green-200/40 blur-3xl dark:bg-green-500/10" />
         <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl dark:bg-emerald-500/10" />
 
         <div className="relative mx-auto max-w-5xl text-center">
@@ -139,7 +138,8 @@ export default function PrivacyPolicyPage() {
           </span>
 
           <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-green-950 sm:text-5xl lg:text-6xl dark:text-white">
-            Privacy <span className="text-green-600 dark:text-green-400">Policy</span>
+            Privacy{" "}
+            <span className="text-green-600 dark:text-green-400">Policy</span>
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg dark:text-slate-400">

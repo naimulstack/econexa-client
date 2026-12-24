@@ -1,4 +1,3 @@
-
 import Link from "next/link"
 import {
   FileText,
@@ -156,8 +155,8 @@ export default function TermsPage() {
   return (
     <main className="min-h-screen bg-white text-slate-800 dark:bg-slate-950 dark:text-slate-200">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-green-50 via-white to-emerald-50 px-4 py-20 dark:from-green-950/40 dark:via-slate-950 dark:to-slate-900 sm:py-28">
-        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-green-200/40 blur-3xl dark:bg-green-500/10" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-green-50 via-white to-emerald-50 px-4 py-20 sm:py-28 dark:from-green-950/40 dark:via-slate-950 dark:to-slate-900">
+        <div className="absolute -top-20 -right-20 h-72 w-72 rounded-full bg-green-200/40 blur-3xl dark:bg-green-500/10" />
         <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl dark:bg-emerald-500/10" />
 
         <div className="relative mx-auto max-w-5xl text-center">
@@ -171,13 +170,16 @@ export default function TermsPage() {
           </span>
 
           <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-green-950 sm:text-5xl lg:text-6xl dark:text-white">
-            Terms & <span className="text-green-600 dark:text-green-400">Conditions</span>
+            Terms &{" "}
+            <span className="text-green-600 dark:text-green-400">
+              Conditions
+            </span>
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg dark:text-slate-400">
-            Please read these terms carefully before using EcoNexa. They
-            explain your responsibilities and the rules that help us maintain
-            a reliable waste collection platform.
+            Please read these terms carefully before using EcoNexa. They explain
+            your responsibilities and the rules that help us maintain a reliable
+            waste collection platform.
           </p>
 
           <p className="mt-6 text-sm text-slate-500 dark:text-slate-500">
@@ -193,8 +195,8 @@ export default function TermsPage() {
             Welcome to EcoNexa
           </h2>
           <p className="mt-4 leading-8 text-slate-600 dark:text-slate-400">
-            These Terms & Conditions govern your access to and use of EcoNexa,
-            a smart waste collection and recycling platform. By registering,
+            These Terms & Conditions govern your access to and use of EcoNexa, a
+            smart waste collection and recycling platform. By registering,
             accessing, or using our services, you agree to comply with these
             terms.
           </p>
@@ -254,8 +256,8 @@ export default function TermsPage() {
             Let&apos;s Build a Cleaner Future Together
           </h2>
           <p className="mx-auto mt-4 max-w-xl leading-7 text-green-100">
-            Thank you for being part of EcoNexa and supporting responsible
-            waste management.
+            Thank you for being part of EcoNexa and supporting responsible waste
+            management.
           </p>
           <Link
             href="/services"
